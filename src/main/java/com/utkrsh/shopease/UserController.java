@@ -4,6 +4,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/users")
@@ -16,17 +17,26 @@ public class UserController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<String> registerUser(@RequestBody User user) {
+public ResponseEntity<String> registerUser(
+        @Valid @RequestBody RegisterRequest request) {
 
-        userService.registerUser(user);
+    User user = new User();
 
-        return ResponseEntity.status(201)
-                .body("User registered successfully");
-    }
+    user.setName(request.name().trim());
+    user.setEmail(request.email());
+    user.setPassword(request.password());
+    user.setPhone(request.phone());
+    user.setAddress(request.address());
+
+    userService.registerUser(user);
+
+    return ResponseEntity.status(201)
+            .body("User registered successfully");
+}
 
     @PostMapping("/login")
 public ResponseEntity<String> loginUser(
-        @RequestBody LoginRequest request) {
+       @Valid @RequestBody LoginRequest request) {
 
     String response = userService.loginUser(
             request.getEmail(),

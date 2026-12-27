@@ -1,5 +1,8 @@
 package com.utkrsh.shopease;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -293,6 +296,113 @@ public OrderResponse cancelOrder(Long userId, Long orderId) {
     }
 
     order.setStatus(OrderStatus.CANCELLED);
+
+    return new OrderResponse(order);
+}
+@Transactional(readOnly = true)
+public Page<OrderResponse> getAllOrders(
+        int page, int size) {
+
+    if (page < 0 || size < 1 || size > 100) {
+
+        throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Invalid pagination parameters");
+    }
+
+    PageRequest pageable = PageRequest.of(
+            page,
+            size,
+            Sort.by(
+                    Sort.Direction.DESC,
+                    "orderDate", "id")
+    );
+
+    return orderRepository.findAll(pageable)
+            .map(OrderResponse::new);
+}
+@Transactional(readOnly = true)
+public OrderDetailsResponse getAdminOrderDetails(
+        Long orderId) {
+
+    Order order = orderRepository.findById(orderId)
+            .orElseThrow(() ->
+                    new ResponseStatusException(
+                            HttpStatus.NOT_FOUND,
+                            "Order not found"));
+
+    List<OrderItem> orderItems =
+            orderItemRepository.findByOrderId(orderId);
+
+    List<OrderItemResponse> items =
+            new ArrayList<>();
+
+    for (OrderItem item : orderItems) {
+        items.add(new OrderItemResponse(item));
+    }
+
+    return new OrderDetailsResponse(
+            new OrderResponse(order), items);
+}
+
+@Transactional
+public OrderResponse updateOrderStatus(
+        Long orderId,
+        UpdateOrderStatusRequest request) {
+
+    if (request.getStatus() == null ||
+            request.getStatus().isBlank()) {
+
+        throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Order status is required");
+    }
+
+    OrderStatus newStatus;
+
+    try {
+        newStatus = OrderStatus.valueOf(
+                request.getStatus().trim()
+                        .toUpperCase(java.util.Locale.ROOT));
+
+    } catch (IllegalArgumentException ex) {
+
+        throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Invalid order status");
+    }
+
+    Order order = orderRepository
+            .findLockedById(orderId)
+            .orElseThrow(() ->
+                    new ResponseStatusException(
+                            HttpStatus.NOT_FOUND,
+                            "Order not found"));
+
+    OrderStatus currentStatus = order.getStatus();
+
+    boolean validTransition = switch (currentStatus) {
+
+        case PLACED ->
+                newStatus == OrderStatus.CONFIRMED;
+
+        case CONFIRMED ->
+                newStatus == OrderStatus.SHIPPED;
+
+        case SHIPPED ->
+                newStatus == OrderStatus.DELIVERED;
+
+        case DELIVERED, CANCELLED -> false;
+    };
+
+    if (!validTransition) {
+
+        throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Invalid order status transition");
+    }
+
+    order.setStatus(newStatus);
 
     return new OrderResponse(order);
 }

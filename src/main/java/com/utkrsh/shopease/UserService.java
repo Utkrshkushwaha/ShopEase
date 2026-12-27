@@ -1,5 +1,6 @@
 package com.utkrsh.shopease;
 
+import java.nio.charset.StandardCharsets;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.stereotype.Service;
@@ -21,6 +22,7 @@ public class UserService {
     }
 
     public User registerUser(User user) {
+        validatePasswordLength(user.getPassword());
         if (userRepository.existsByEmail(user.getEmail())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT, "Email already registered");
@@ -37,7 +39,7 @@ public class UserService {
     }
 
     public String loginUser(String email, String password) {
-
+        validatePasswordLength(password);
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.UNAUTHORIZED,
@@ -55,5 +57,15 @@ public class UserService {
 );
 
     }
+    private void validatePasswordLength(String password) {
+
+    if (password == null ||
+            password.getBytes(StandardCharsets.UTF_8).length > 72) {
+
+        throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Password must be provided and cannot exceed 72 bytes");
+    }
+}
 
 }

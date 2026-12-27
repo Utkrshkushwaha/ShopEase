@@ -2,7 +2,10 @@
 
 A Java e-commerce REST API for browsing products, managing a shopping cart and placing orders. Customers can review their purchases and cancel eligible orders. Administrators can create product categories.
 
-**Project status** · Backend in development. Admin product and order management are next.
+**Project status** · Core backend implemented.
+Admin product management, order management, role-based
+authorization, input validation and structured error
+handling are implemented. Testing and improvements continue.
 
 ## What happens at checkout?
 
@@ -143,16 +146,48 @@ Registration assigns `CUSTOMER` on the server. A trusted database administrator 
 | GET | `/api/orders/{orderId}` | View an order and its items |
 | PUT | `/api/orders/{orderId}/cancel` | Cancel an eligible order |
 
-### Admin route
+### Admin Routes
 
-`POST /api/categories` creates a category. Manual tests covered the following cases.
+All administrative endpoints require a valid JWT with
+the ADMIN role.
 
-| Request | HTTP result |
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/categories` | Create category |
+| POST | `/api/products` | Create product |
+| PUT | `/api/products/{id}` | Update product |
+| DELETE | `/api/products/{id}` | Delete product |
+| GET | `/api/admin/orders` | View all orders |
+| GET | `/api/admin/orders/{orderId}` | View order details |
+| PUT | `/api/admin/orders/{orderId}/status` | Update order status |
+
+## Order Lifecycle
+
+PLACED → CONFIRMED → SHIPPED → DELIVERED
+
+Cancellation is supported during PLACED and CONFIRMED
+states, with automatic inventory restoration.
+
+## Validation and Error Handling
+
+- Jakarta Bean Validation
+- Centralized exception handling
+- Custom JWT authentication error responses
+- Role-based access restrictions
+- Product and inventory validation
+- Order status transition validation
+
+## API Response Codes
+
+| Status | Meaning |
 |---|---|
-| Missing token | 401 Unauthorized |
-| Customer token | 403 Forbidden |
-| Admin token and new category | 201 Created |
-| Duplicate category | 409 Conflict |
+| 200 | Successful request |
+| 201 | Resource created |
+| 400 | Invalid input |
+| 401 | Authentication required |
+| 403 | Insufficient permissions |
+| 404 | Resource not found |
+| 409 | Business conflict |
 
 ## Development roadmap
 

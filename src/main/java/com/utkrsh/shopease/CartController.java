@@ -3,6 +3,7 @@ package com.utkrsh.shopease;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/cart")
@@ -17,7 +18,7 @@ public class CartController {
     @PostMapping("/add")
     public String addToCart(
             @AuthenticationPrincipal Jwt jwt,
-            @RequestBody AddToCartRequest request) {
+            @Valid @RequestBody AddToCartRequest request) {
 
         Long userId = Long.valueOf(jwt.getSubject());
 
@@ -42,7 +43,7 @@ public CartResponse viewCart(
 @PutMapping("/update")
 public String updateQuantity(
         @AuthenticationPrincipal Jwt jwt,
-        @RequestBody AddToCartRequest request) {
+        @Valid @RequestBody AddToCartRequest request) {
 
     Long userId = Long.valueOf(jwt.getSubject());
 

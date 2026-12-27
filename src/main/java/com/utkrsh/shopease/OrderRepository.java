@@ -17,4 +17,6 @@ public interface OrderRepository
             @Lock(LockModeType.PESSIMISTIC_WRITE)
 Optional<Order> findLockedByIdAndUserId(
         Long orderId, Long userId);
+        @Lock(LockModeType.PESSIMISTIC_WRITE)
+Optional<Order> findLockedById(Long orderId);
 }

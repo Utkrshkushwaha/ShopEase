@@ -34,7 +34,9 @@ public class CartService {
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() ->
-                    new RuntimeException("User not found"));
+                    new ResponseStatusException(
+        HttpStatus.NOT_FOUND,
+        "User not found"));
 
         return cartRepository.findByUserId(userId)
                 .orElseGet(() -> {
@@ -49,16 +51,22 @@ public class CartService {
             Long userId, Long productId, Integer quantity) {
 
         if (quantity == null || quantity <= 0) {
-            throw new RuntimeException("Invalid quantity");
+           throw new ResponseStatusException(
+        HttpStatus.BAD_REQUEST,
+        "Invalid quantity");
         }
 
         if (productId == null) {
-            throw new RuntimeException("Invalid product ID");
+           throw new ResponseStatusException(
+        HttpStatus.BAD_REQUEST,
+        "Invalid product ID");
         }
 
         Product product = productRepository.findById(productId)
                 .orElseThrow(() ->
-                    new RuntimeException("Product not found"));
+                    new ResponseStatusException(
+        HttpStatus.NOT_FOUND,
+        "Product not found"));
 
         Cart cart = getOrCreateCart(userId);
 
@@ -77,7 +85,9 @@ public class CartService {
 
         if (product.getStockQuantity() == null ||
                 totalQuantity > product.getStockQuantity()) {
-            throw new RuntimeException("Insufficient stock");
+            throw new ResponseStatusException(
+        HttpStatus.CONFLICT,
+        "Insufficient stock");
         }
 
         cartItem.setQuantity((int) totalQuantity);

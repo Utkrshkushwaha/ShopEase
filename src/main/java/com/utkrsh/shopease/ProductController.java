@@ -2,6 +2,7 @@ package com.utkrsh.shopease;
 import java.util.List;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.data.domain.Page;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 @RestController
 @RequestMapping("/api/products")
@@ -15,22 +16,30 @@ public class ProductController {
     public List<Product> getAllProducts(){
         return productService.getAllProducts();
     }
-    @PostMapping 
-    public Product addProduct(@RequestBody Product product){
-        return productService.addProduct(product);
-    }
+    @PostMapping
+@PreAuthorize("hasRole('ADMIN')")
+public Product addProduct(@RequestBody Product product) {
+    return productService.addProduct(product);
+}
+   
     @GetMapping("/{id}")
     public Product getProductById(@PathVariable("id") Long id){
         return productService.getProductById(id);
     }
     @PutMapping("/{id}")
-    public Product updateProduct(@PathVariable("id") Long id, @RequestBody Product product){
-        return productService.updateProduct(id,product);
-    }
-    @DeleteMapping("/{id}")
-    public void deleteProduct(@PathVariable("id") Long id) {
-        productService.deleteProduct(id);
-   }
+@PreAuthorize("hasRole('ADMIN')")
+public Product updateProduct(
+        @PathVariable("id") Long id,
+        @RequestBody Product product) {
+
+    return productService.updateProduct(id, product);
+}
+   @DeleteMapping("/{id}")
+@PreAuthorize("hasRole('ADMIN')")
+public void deleteProduct(@PathVariable("id") Long id) {
+
+    productService.deleteProduct(id);
+}
    @GetMapping("/category/{categoryId}")
 public List<Product> getProductsByCategory(
         @PathVariable Long categoryId) {

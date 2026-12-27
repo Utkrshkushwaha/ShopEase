@@ -7,9 +7,19 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
 import java.util.Base64;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
+
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
@@ -22,8 +32,10 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtGra
 @EnableMethodSecurity
 public class SecurityConfig {
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http)
-            throws Exception {
+public SecurityFilterChain securityFilterChain(
+        HttpSecurity http,
+        SecurityErrorHandler securityErrorHandler)
+        throws Exception {
 
         http
             .sessionManagement(session -> session
@@ -38,7 +50,10 @@ public class SecurityConfig {
         "/api/cart/remove/{productId}",
         "/api/orders/place",
         "/api/orders/{orderId}/cancel",
-        "/api/categories"
+        "/api/categories",
+        "/api/products",
+"/api/products/{id}",
+"/api/admin/orders/{orderId}/status"
     )
 )
 
@@ -92,10 +107,56 @@ public class SecurityConfig {
         HttpMethod.POST,
         "/api/categories"
 ).hasRole("ADMIN")
+.requestMatchers(
+        HttpMethod.POST,
+        "/api/products"
+).hasRole("ADMIN")
+
+.requestMatchers(
+        HttpMethod.PUT,
+        "/api/products/{id}"
+).hasRole("ADMIN")
+
+.requestMatchers(
+        HttpMethod.DELETE,
+        "/api/products/{id}"
+).hasRole("ADMIN")
+.requestMatchers(
+        "/api/admin/orders",
+        "/api/admin/orders/**"
+).hasRole("ADMIN")
 .anyRequest().denyAll()
                 
 )
+.exceptionHandling(exception -> exception
+
+    .authenticationEntryPoint(
+        (request, response, ex) ->
+            securityErrorHandler.handleUnauthorized(
+                request, response)
+    )
+
+    .accessDeniedHandler(
+        (request, response, ex) ->
+            securityErrorHandler.handleForbidden(
+                request, response)
+    )
+)
+
 .oauth2ResourceServer(oauth2 -> oauth2
+
+    .authenticationEntryPoint(
+        (request, response, ex) ->
+            securityErrorHandler.handleUnauthorized(
+                request, response)
+    )
+
+    .accessDeniedHandler(
+        (request, response, ex) ->
+            securityErrorHandler.handleForbidden(
+                request, response)
+    )
+
     .jwt(jwt -> jwt
         .jwtAuthenticationConverter(
             jwtAuthenticationConverter()
