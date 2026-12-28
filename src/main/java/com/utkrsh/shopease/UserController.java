@@ -5,7 +5,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
+@Tag(name = "User Authentication",
+     description = "Registration, login and user authentication")
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
@@ -46,6 +50,7 @@ public ResponseEntity<String> loginUser(
 }
 
 @GetMapping("/me")
+@SecurityRequirement(name = "bearerAuth")
 public String getCurrentUser(
         @AuthenticationPrincipal Jwt jwt) {
 

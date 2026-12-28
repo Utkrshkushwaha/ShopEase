@@ -4,7 +4,12 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
+@Tag(name = "Cart Management",
+     description = "Manage shopping cart items and quantities")
+@SecurityRequirement(name = "bearerAuth")
 @RestController
 @RequestMapping("/api/cart")
 public class CartController {

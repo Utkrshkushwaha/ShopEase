@@ -5,7 +5,11 @@ import java.util.List;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
+@Tag(name = "Category Management",
+     description = "Browse and create product categories")
 @RestController
 @RequestMapping("/api/categories")
 public class CategoryController {
@@ -24,8 +28,9 @@ public class CategoryController {
         return categoryService.getAllCategories();
     }
 
-    @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
+   @PostMapping
+@PreAuthorize("hasRole('ADMIN')")
+@SecurityRequirement(name = "bearerAuth") 
     public ResponseEntity<Category> createCategory(
             @RequestBody Category category) {
 

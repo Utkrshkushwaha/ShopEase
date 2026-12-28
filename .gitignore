@@ -54,3 +54,6 @@ logs/
 ### Operating System ###
 .DS_Store
 Thumbs.db
+
+# Personal learning notes
+/ARCHITECTURE.md

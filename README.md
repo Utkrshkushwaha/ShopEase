@@ -1,75 +1,184 @@
 # ShopEase Backend
 
-A Java e-commerce REST API for browsing products, managing a shopping cart and placing orders. Customers can review their purchases and cancel eligible orders. Administrators can create product categories.
+A RESTful e-commerce backend built with Java and Spring Boot, supporting secure authentication, product management, shopping carts, inventory management and order processing.
 
-**Project status** · Core backend implemented.
-Admin product management, order management, role-based
-authorization, input validation and structured error
-handling are implemented. Testing and improvements continue.
+## Tech Stack
 
-## What happens at checkout?
+| Technology | Purpose |
+|---|---|
+| Java 25 | Programming language |
+| Spring Boot 4.2.0 | Backend framework |
+| Spring Security | Authentication and authorization |
+| JWT | Stateless authentication |
+| Spring Data JPA | Database operations |
+| Hibernate | Object-relational mapping |
+| MySQL | Relational database |
+| Maven | Dependency and build management |
+| Swagger / OpenAPI | API documentation |
+| JUnit and Mockito | Unit testing |
 
-ShopEase reads the customer ID from the verified JWT and loads that customer's cart. The backend checks stock and calculates the total using prices from MySQL. It saves the product name and unit price with each order item so later catalogue changes leave the purchase history intact.
+## Features
 
-In a manual checkout test, two ₹549 T-shirts and one ₹1,499 pair of shoes produced a **₹2,597** order.
+### Authentication and Security
 
-| Product | Before checkout | After checkout | After cancellation |
+- User registration and login
+- BCrypt password hashing
+- JWT authentication
+- Role-based access control (ADMIN and CUSTOMER)
+- Request validation
+- Centralized exception handling
+
+### Product Management
+
+- Product creation, retrieval, update and deletion
+- Category management
+- Product search and filtering
+- Pagination and sorting
+- Inventory management
+
+### Shopping Cart
+
+- Add and remove products
+- Update product quantities
+- Automatic subtotal and total calculation
+- Stock availability validation
+
+### Order Management
+
+- Order placement
+- Customer order history
+- Order details
+- Order cancellation with stock restoration
+- Purchase price preservation
+- Administrator order status management
+
+## Backend Architecture
+
+The application follows a layered architecture.
+
+```mermaid
+flowchart TD
+    A[Client] --> B[Spring Security]
+    B --> C[Controller Layer]
+    C --> D[Service Layer]
+    D --> E[Repository Layer]
+    E --> F[(MySQL Database)]
+```
+
+| Layer | Responsibility |
+|---|---|
+| Controller | Handles HTTP requests and responses |
+| Service | Implements business logic and transactions |
+| Repository | Performs database operations |
+| Entity | Maps Java objects to database tables |
+| DTO | Transfers request and response data |
+| Security | Handles authentication and authorization |
+
+## Database Design
+
+The application uses seven relational tables.
+
+- user
+- product
+- categories
+- cart
+- cart_item
+- orders
+- order_items
+
+Foreign key relationships maintain referential integrity.
+
+## Order Processing
+
+During checkout, the backend validates the customer's cart,
+checks inventory and calculates totals using database prices.
+
+Order placement uses transactions and pessimistic locking
+to manage concurrent inventory updates.
+
+Product names and purchase prices are preserved in order
+items to maintain historical accuracy.
+
+### Order Lifecycle
+
+```mermaid
+stateDiagram-v2
+    [*] --> PLACED
+    PLACED --> CONFIRMED
+    CONFIRMED --> SHIPPED
+    SHIPPED --> DELIVERED
+    PLACED --> CANCELLED
+    CONFIRMED --> CANCELLED
+```
+
+### Verified Checkout Example
+
+A manual checkout containing two T-shirts and one pair
+of shoes produced an order total of INR 2,597.
+
+| Product | Initial Stock | After Checkout | After Cancellation |
 |---|---:|---:|---:|
 | T-shirt | 45 | 43 | 45 |
-| Sports shoes | 20 | 19 | 20 |
+| Sports Shoes | 20 | 19 | 20 |
 
-Checkout emptied the cart. Cancelling the order restored stock, and a second cancellation returned `409 Conflict`.
+Repeated cancellation returned HTTP 409 Conflict.
 
-## Technology and architecture
+## API Overview
 
-| Area | Tools |
+| Module | Base Endpoint |
 |---|---|
-| Runtime and build | Java 25, Spring Boot 4.2.0, Maven Wrapper |
-| REST API | Spring Web MVC, request and response DTOs |
-| Persistence | Spring Data JPA, Hibernate, MySQL |
-| Security | Spring Security, BCrypt, signed JWTs and role-based access |
-| Manual verification | Postman and MySQL Workbench |
+| Authentication | `/api/users` |
+| Products | `/api/products` |
+| Categories | `/api/categories` |
+| Shopping Cart | `/api/cart` |
+| Orders | `/api/orders` |
+| Admin Orders | `/api/admin/orders` |
 
-Controllers handle HTTP requests. Services apply business rules and manage transactions. Repositories read and write records through JPA. See the [architecture notes](ARCHITECTURE.md) for more background.
+## Getting Started
 
-| Tables | Relationship |
-|---|---|
-| `categories`, `product` | Many products can share a category. |
-| `user`, `cart`, `cart_item` | Each cart belongs to a customer. Each item links a product to a quantity. |
-| `orders`, `order_items` | Each order belongs to a customer. Its items retain the purchase prices. |
+### Prerequisites
 
-## Run locally on Windows
+- JDK 25
+- MySQL Server
+- Git
 
-Install JDK 25 and start MySQL. Open PowerShell in the cloned project folder containing `pom.xml` and `mvnw.cmd`. The Maven Wrapper downloads build dependencies on the first run.
+The Maven Wrapper is included in the repository.
 
-### 1. Create the database
+### 1. Clone the repository
 
-Run this in MySQL Workbench using an account with database creation privileges.
+```bash
+git clone https://github.com/Utkrshkushwaha/shopease-backend.git
+cd shopease-backend
+```
+
+### 2. Create the database
 
 ```sql
 CREATE DATABASE IF NOT EXISTS shopease;
 ```
 
-Use a local application account with permission to create and update tables and read and write data in `shopease`. The development template enables Hibernate schema updates.
+### 3. Configure the application
 
-### 2. Configure the application
-
-Copy the [configuration template](src/main/resources/application-example.properties) once. The following command preserves any existing local configuration.
+Copy the example configuration using PowerShell.
 
 ```powershell
-$localConfig = 'src/main/resources/application.properties'
-if (-not (Test-Path $localConfig)) {
-    Copy-Item 'src/main/resources/application-example.properties' $localConfig
+if (-not (Test-Path "src/main/resources/application.properties")) {
+    Copy-Item "src/main/resources/application-example.properties" "src/main/resources/application.properties"
 }
 ```
 
-The template expects three environment variables. Set them in the same PowerShell window you will use to start the server.
+Configure the following environment variables.
+
+| Variable | Description |
+|---|---|
+| DB_USERNAME | MySQL username |
+| DB_PASSWORD | MySQL password |
+| JWT_SECRET | Base64-encoded random 256-bit signing key |
+| SWAGGER_ENABLED | Enable API documentation when configured |
+
+Generate a local JWT signing key using PowerShell.
 
 ```powershell
-$credential = Get-Credential -Message 'Enter your local MySQL username and password'
-$env:DB_USERNAME = $credential.UserName
-$env:DB_PASSWORD = $credential.GetNetworkCredential().Password
-
 $key = New-Object byte[] 32
 $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
 $rng.GetBytes($key)
@@ -77,122 +186,87 @@ $rng.Dispose()
 $env:JWT_SECRET = [Convert]::ToBase64String($key)
 ```
 
-Keep these values private. The variables last for the current terminal session. Generating a new key invalidates tokens signed with the previous key.
+Set database credentials in the same terminal.
 
-### 3. Start the API
+```powershell
+$credential = Get-Credential -Message "Enter MySQL credentials"
+$env:DB_USERNAME = $credential.UserName
+$env:DB_PASSWORD = $credential.GetNetworkCredential().Password
+$env:SWAGGER_ENABLED = "true"
+```
+
+Keep credentials and signing keys private.
+
+### 4. Run the application
 
 ```powershell
 .\mvnw.cmd spring-boot:run
 ```
 
-Leave the terminal running. Open [the product catalogue](http://localhost:8080/api/products) in a browser. A fresh database can return `[]` until you add data.
+The application runs locally on port 8080.
 
-## Try the API
+## API Documentation
 
-The local base URL is `http://localhost:8080`. In Postman, use **Body → raw → JSON** for JSON requests. For protected routes, choose **Authorization → Bearer Token** and paste the token returned by login.
+Interactive API documentation is available through Swagger UI
+when enabled.
 
-### Search and sort
+- [Swagger UI](http://localhost:8080/swagger-ui/index.html)
+- [OpenAPI Specification](http://localhost:8080/v3/api-docs)
 
-```http
-GET /api/products/search/page?keyword=shoes&page=0&size=5&sortBy=price&direction=asc
+Protected endpoints require a valid JWT Bearer token.
+
+## Testing
+
+The backend includes automated service-layer unit tests
+using JUnit and Mockito.
+
+| Test Suite | Tests |
+|---|---:|
+| ProductServiceTest | 4 |
+| UserServiceTest | 3 |
+| CartServiceTest | 3 |
+| OrderServiceTest | 3 |
+| **Total** | **13** |
+
+Run the service unit tests using PowerShell.
+
+```powershell
+.\mvnw.cmd test "-Dtest=ProductServiceTest,UserServiceTest,CartServiceTest,OrderServiceTest"
 ```
 
-Pages start at zero. Page size ranges from 1 to 100. Sort by `id`, `name` or `price` in `asc` or `desc` order. The response includes `content`, `totalElements` and `totalPages`. An empty keyword returns `400`. A valid search with no matches returns an empty result.
+Last verified result:
 
-### Register and sign in
+- Tests executed: 13
+- Failures: 0
+- Errors: 0
+- Skipped: 0
 
-Send `POST /api/users/register` with your own local test details. Replace the password placeholder before sending.
+## Error Handling
 
-```json
-{
-  "name": "Demo Customer",
-  "email": "demo@example.com",
-  "password": "<choose a local test password>"
-}
-```
+The application provides structured error responses.
 
-Send `POST /api/users/login` with the same email and password. Use the returned token with `GET /api/users/me` to verify the authenticated customer ID.
-
-Registration assigns `CUSTOMER` on the server. A trusted database administrator can assign `ADMIN` to a verified account. Sign in again after a role change to obtain a token with the updated role.
-
-## Endpoint reference
-
-### Public routes
-
-| Method | Path | Purpose |
-|---|---|---|
-| POST | `/api/users/register` | Register a customer |
-| POST | `/api/users/login` | Obtain a JWT |
-| GET | `/api/categories` | List categories |
-| GET | `/api/products` | List products |
-| GET | `/api/products/{id}` | View a product |
-| GET | `/api/products/search?keyword=shirt` | Search by part of a name, ignoring case |
-| GET | `/api/products/category/{categoryId}` | Filter by category |
-| GET | `/api/products/page` | Page and sort the catalogue |
-| GET | `/api/products/search/page?keyword=shirt` | Page through search results |
-| GET | `/api/products/category/{categoryId}/page` | Page through a category |
-
-### Authenticated routes
-
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/api/users/me` | Check the signed-in identity |
-| GET | `/api/cart` | View items, subtotals and total |
-| POST | `/api/cart/add` | Add a product and quantity |
-| PUT | `/api/cart/update` | Change a quantity |
-| DELETE | `/api/cart/remove/{productId}` | Remove a product |
-| POST | `/api/orders/place` | Check out with a shipping address |
-| GET | `/api/orders/history` | List the customer's orders |
-| GET | `/api/orders/{orderId}` | View an order and its items |
-| PUT | `/api/orders/{orderId}/cancel` | Cancel an eligible order |
-
-### Admin Routes
-
-All administrative endpoints require a valid JWT with
-the ADMIN role.
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| POST | `/api/categories` | Create category |
-| POST | `/api/products` | Create product |
-| PUT | `/api/products/{id}` | Update product |
-| DELETE | `/api/products/{id}` | Delete product |
-| GET | `/api/admin/orders` | View all orders |
-| GET | `/api/admin/orders/{orderId}` | View order details |
-| PUT | `/api/admin/orders/{orderId}/status` | Update order status |
-
-## Order Lifecycle
-
-PLACED → CONFIRMED → SHIPPED → DELIVERED
-
-Cancellation is supported during PLACED and CONFIRMED
-states, with automatic inventory restoration.
-
-## Validation and Error Handling
-
-- Jakarta Bean Validation
-- Centralized exception handling
-- Custom JWT authentication error responses
-- Role-based access restrictions
-- Product and inventory validation
-- Order status transition validation
-
-## API Response Codes
-
-| Status | Meaning |
+| HTTP Status | Description |
 |---|---|
 | 200 | Successful request |
 | 201 | Resource created |
-| 400 | Invalid input |
+| 400 | Invalid request |
 | 401 | Authentication required |
-| 403 | Insufficient permissions |
+| 403 | Access denied |
 | 404 | Resource not found |
 | 409 | Business conflict |
 
-## Development roadmap
+## Future Improvements
 
-- Restrict product creation, updates and deletion to admins.
-- Add admin order status management.
-- Standardize validation errors and add automated integration tests.
-- Connect a React storefront.
+- React frontend
+- Administrator dashboard
+- Payment gateway integration
+- Integration testing
+- Cloud deployment
 
+## Author
+
+**Utkarsh Kushwaha**
+
+B.Tech Computer Science Engineering
+
+[GitHub](https://github.com/Utkrshkushwaha)

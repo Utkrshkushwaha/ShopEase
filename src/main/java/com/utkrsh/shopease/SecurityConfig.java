@@ -1,5 +1,9 @@
 package com.utkrsh.shopease;
 
+import java.util.List;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -37,8 +41,12 @@ public SecurityFilterChain securityFilterChain(
         SecurityErrorHandler securityErrorHandler)
         throws Exception {
 
-        http
-            .sessionManagement(session -> session
+       http
+    .cors(cors -> cors
+        .configurationSource(corsConfigurationSource())
+    )
+
+    .sessionManagement(session -> session
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
 .csrf(csrf -> csrf
@@ -125,6 +133,14 @@ public SecurityFilterChain securityFilterChain(
         "/api/admin/orders",
         "/api/admin/orders/**"
 ).hasRole("ADMIN")
+.requestMatchers(
+        HttpMethod.GET,
+        "/swagger-ui.html",
+        "/swagger-ui/**",
+        "/v3/api-docs",
+        "/v3/api-docs/**",
+        "/v3/api-docs.yaml"
+).permitAll()
 .anyRequest().denyAll()
                 
 )
@@ -197,6 +213,43 @@ public JwtAuthenticationConverter jwtAuthenticationConverter() {
             authoritiesConverter);
 
     return converter;
+}
+@Bean
+public CorsConfigurationSource corsConfigurationSource() {
+
+    CorsConfiguration configuration =
+            new CorsConfiguration();
+
+    configuration.setAllowedOrigins(List.of(
+            "http://localhost:5173"
+    ));
+
+    configuration.setAllowedMethods(List.of(
+            "GET",
+            "POST",
+            "PUT",
+            "DELETE",
+            "PATCH",
+            "OPTIONS"
+    ));
+
+    configuration.setAllowedHeaders(List.of(
+            "Authorization",
+            "Content-Type",
+            "Accept"
+    ));
+
+    configuration.setAllowCredentials(false);
+
+    configuration.setMaxAge(3600L);
+
+    UrlBasedCorsConfigurationSource source =
+            new UrlBasedCorsConfigurationSource();
+
+    source.registerCorsConfiguration(
+            "/api/**", configuration);
+
+    return source;
 }
 
 }

@@ -3,7 +3,11 @@ import java.util.List;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.data.domain.Page;
 import org.springframework.security.access.prepost.PreAuthorize;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
+@Tag(name = "Product Management",
+     description = "Browse, search, filter and manage products")
 @RestController
 @RequestMapping("/api/products")
 public class ProductController {
@@ -18,6 +22,7 @@ public class ProductController {
     }
     @PostMapping
 @PreAuthorize("hasRole('ADMIN')")
+@SecurityRequirement(name = "bearerAuth")
 public Product addProduct(@RequestBody Product product) {
     return productService.addProduct(product);
 }
@@ -28,6 +33,7 @@ public Product addProduct(@RequestBody Product product) {
     }
     @PutMapping("/{id}")
 @PreAuthorize("hasRole('ADMIN')")
+@SecurityRequirement(name = "bearerAuth")
 public Product updateProduct(
         @PathVariable("id") Long id,
         @RequestBody Product product) {
@@ -36,6 +42,7 @@ public Product updateProduct(
 }
    @DeleteMapping("/{id}")
 @PreAuthorize("hasRole('ADMIN')")
+@SecurityRequirement(name = "bearerAuth")
 public void deleteProduct(@PathVariable("id") Long id) {
 
     productService.deleteProduct(id);
