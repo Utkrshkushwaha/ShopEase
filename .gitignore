@@ -1,59 +1,24 @@
-HELP.md
-target/
-.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
+# Dependencies and builds
+**/node_modules/
+**/dist/
+**/target/
 
-### STS ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
+# Private configuration
+**/.env
+**/.env.*
+!**/.env.example
+**/application.properties
 
-### IntelliJ IDEA ###
-.idea
-*.iws
-*.iml
-*.ipr
+# Editor files
+**/.vscode/
+**/.idea/
 
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
+# Personal documentation
+**/ARCHITECTURE.md
+**/NOTES.md
+**/INTERVIEW.md
 
-### VS Code ###
-.vscode/
-### ShopEase - Sensitive Configuration ###
-src/main/resources/application.properties
-src/main/resources/application-local.properties
-src/main/resources/application-dev.properties
-
-### Environment Variables ###
-.env
-.env.*
-!.env.example
-
-### Secret Keys ###
-*.pem
-*.key
-*.p12
-*.jks
-
-### Log Files ###
+# Temporary files
 *.log
-logs/
-
-### Operating System ###
-.DS_Store
-Thumbs.db
-
-# Personal learning notes
-/ARCHITECTURE.md
+*.bak
+*.zip

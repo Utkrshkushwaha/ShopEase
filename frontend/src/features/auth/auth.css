@@ -1,0 +1,120 @@
+﻿.se .auth-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: #101d32;
+  color: white;
+  padding: 22px;
+  border-radius: 16px;
+  margin: 20px 0;
+}
+
+.se .auth-banner svg {
+  color: #ff8838;
+  flex-shrink: 0;
+}
+
+.se .auth-banner strong {
+  display: block;
+  font-size: 20px;
+}
+
+.se .auth-banner small {
+  display: block;
+  color: #cbd5e1;
+  margin-top: 4px;
+}
+
+.se dialog .auth-form label {
+  font-size: 14px;
+  font-weight: 650;
+  margin: 15px 0 6px;
+}
+
+.se dialog .auth-form input {
+  background: #f8fafc;
+  border: 1px solid #dce3ec;
+  border-radius: 12px;
+  padding: 14px;
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.se dialog .auth-form input:focus {
+  background: white;
+  border-color: #f97316;
+  outline: 3px solid #ffedd5;
+}
+
+.se .auth-password {
+  position: relative;
+}
+
+.se dialog .auth-password input {
+  padding-right: 50px;
+  margin-top: 0;
+}
+
+.se .auth-password button {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #64748b;
+  width: 38px;
+  height: 38px;
+}
+
+.se .auth-form .auth-submit {
+  width: 100%;
+  background: #101d32;
+  color: white;
+  padding: 15px;
+  border-radius: 12px;
+  margin-top: 24px;
+  font-weight: 700;
+  transition: background 0.2s;
+}
+
+.se .auth-form .auth-submit:hover {
+  background: #253959;
+}
+
+.se .auth-form .switch:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+  .se .auth-banner {
+    padding: 16px;
+    gap: 12px;
+  }
+}
+
+.se dialog .auth-subtitle {
+  color: #64748b;
+  font-size: 15px;
+  margin: 6px 0 26px;
+  font-weight: 400;
+}
+
+.se dialog:has(.auth-form) h2 {
+  font-size: 28px;
+  letter-spacing: -0.8px;
+  font-weight: 800;
+}
+
+.se dialog:has(.auth-form) {
+  border-radius: 24px;
+  padding: clamp(22px, 4vw, 36px);
+}
+
+.se .auth-form .auth-submit {
+  border-radius: 14px;
+  min-height: 52px;
+}
+
+.se .auth-form .switch {
+  margin-top: 5px;
+}
+

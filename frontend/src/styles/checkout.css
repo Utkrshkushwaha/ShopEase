@@ -1,0 +1,88 @@
+.se dialog {
+  width: min(94vw, 460px);
+  padding: clamp(18px, 4vw, 30px);
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+.se dialog .line b:last-child {
+  white-space: nowrap;
+}
+.se dialog .switch {
+  color: var(--rust);
+  font-size: 15px;
+  width: 100%;
+  padding: 16px 0 2px;
+}
+.se dialog .basket-row {
+  padding: 20px 0;
+  border-bottom: 1px solid #e0e7ef;
+}
+.se dialog .basket-row small,
+.se dialog .hint {
+  color: #55667d;
+  font-size: 14px;
+}
+.se dialog .basket-row small {
+  display: block;
+  margin: 4px 0 14px;
+}
+.se dialog .stepper {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  border: 1px solid #d5dfe8;
+  border-radius: 32px;
+}
+.se dialog .stepper button {
+  height: 38px;
+  width: 38px;
+  border-radius: 50%;
+}
+.se dialog .stepper button:hover {
+  background: #eff6ff;
+}
+.se dialog .stepper button:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+.se dialog .line .remove {
+  font-size: 14px;
+  color: #a23b18;
+  min-height: 40px;
+}
+.se dialog .sum {
+  font-size: 19px;
+  font-weight: 650;
+}
+.se dialog .review {
+  border-bottom: 1px solid #e0e7ef;
+}
+.se dialog textarea {
+  display: block;
+  resize: vertical;
+  width: 100%;
+  border: 1px solid #b7c3d1;
+  border-radius: 10px;
+  padding: 12px;
+  font: inherit;
+  margin-top: 8px;
+}
+.se dialog p.placed,
+.se dialog p.issue {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #e5f7ed;
+  color: #135837;
+  padding: 14px;
+  border-radius: 12px;
+}
+.se dialog p.issue {
+  background: #fff0e6;
+  color: #8b3213;
+}
+.se dialog :is(input, textarea):focus-visible {
+  border-color: var(--sun);
+  outline: 2px solid var(--sun);
+  outline-offset: 0;
+}

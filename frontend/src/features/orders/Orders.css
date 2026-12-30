@@ -1,0 +1,120 @@
+.se .orders {
+  margin-top: 22px;
+  font-size: 15px;
+}
+.se .orders .order-link {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  width: 100%;
+  padding: 17px 0;
+  text-align: left;
+  gap: 10px;
+  border-bottom: 1px solid #dce5ef;
+}
+.se .order-link:hover {
+  background: #f8fafc;
+}
+.se .orders small {
+  display: block;
+  font-size: 13px;
+  color: #56677c;
+  font-weight: 500;
+  margin-top: 3px;
+}
+.se .order-link span:nth-child(3) {
+  text-align: right;
+}
+.se .order-link span:nth-child(3) b {
+  display: block;
+  margin-top: 3px;
+}
+.se .order-tag {
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.4px;
+  color: #174978;
+  background: #e5f2ff;
+  padding: 5px 9px;
+  border-radius: 18px;
+}
+.se .order-tag[data-status="CANCELLED"] {
+  background: #ffebe5;
+  color: #98351b;
+}
+.se .order-tag[data-status="DELIVERED"] {
+  background: #dbf6e8;
+  color: #145133;
+}
+.se .order-progress {
+  display: flex;
+  list-style: none;
+  margin: 22px 0 5px;
+  padding: 0;
+}
+.se .order-progress li {
+  flex: 1;
+  position: relative;
+  font-size: clamp(10px, 3vw, 13px);
+  text-transform: capitalize;
+  text-align: center;
+  color: #53667b;
+}
+.se .order-progress li:not(:first-child):before {
+  content: "";
+  position: absolute;
+  right: 50%;
+  width: 100%;
+  top: 13px;
+  height: 2px;
+  background: #dbe4ef;
+}
+.se .order-progress li span {
+  margin: 0 auto 6px;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 100%;
+  height: 28px;
+  width: 28px;
+  background: #e8eef5;
+}
+.se .order-progress li[data-reached="true"] span,
+.se .order-progress li[data-reached="true"]:before {
+  background: var(--ink);
+  color: white;
+}
+.se .order-progress li[aria-current] span {
+  background: var(--sun);
+  color: var(--ink);
+}
+.se .orders .order-entry {
+  border-bottom: 1px solid #dce5ef;
+  padding: 17px 0;
+  font-weight: 650;
+}
+.se .orders .shipping {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: #eff6fc;
+  padding: 15px;
+  border-radius: 12px;
+  margin-bottom: 22px;
+}
+.se .shipping svg {
+  flex: none;
+}
+.se .shipping b {
+  display: block;
+  margin-bottom: 3px;
+}
+@media (max-width: 380px) {
+  .se .orders .order-link {
+    grid-template-columns: 1fr auto auto;
+    font-size: 14px;
+  }
+  .se .order-link > svg:first-child {
+    display: none;
+  }
+}

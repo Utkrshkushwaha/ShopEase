@@ -1,0 +1,12 @@
+@media (min-width: 960px) {
+  .se .collections .tiles:has(> :nth-child(5):last-child) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .se .collections .tiles > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    gap: 1rem;
+  }
+}

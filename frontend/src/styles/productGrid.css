@@ -1,0 +1,123 @@
+.se :is(.photo, .tiles button):has(> img.art) {
+  background: var(--studio-tint, var(--tint, #f1f3f7));
+  isolation: isolate;
+}
+.se img.art[data-studio="yes"] {
+  filter: drop-shadow(0 9px 7px rgb(36 23 12 / 14%));
+}
+.se .item .photo:has(img.art) small,
+.se .item:has(img.art) .heart {
+  background: white;
+}
+.se .item .photo > img.art[data-studio="yes"] {
+  max-height: 84%;
+}
+.se .item .photo > .art {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(76%, 310px);
+  max-height: 92%;
+  aspect-ratio: 1;
+}
+.se .item .photo > span.art {
+  width: auto;
+  height: 84%;
+  max-width: 98%;
+}
+.se .item .line svg {
+  flex: none;
+}
+.se .item .line b {
+  min-width: 0;
+}
+.se .item .meta {
+  overflow-wrap: anywhere;
+}
+.se .item .heart {
+  z-index: 1;
+}
+@media (min-width: 761px) {
+  .se .catalog .cards:has(> .item:is(:nth-child(3), :nth-child(6)):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(16px, 1.65vw, 28px);
+  }
+  .se
+    .catalog
+    .cards:has(> .item:is(:nth-child(3), :nth-child(6)):last-child)
+    .photo {
+    aspect-ratio: 1.38;
+  }
+  .se .catalog .cards:has(> .item:only-child) {
+    grid-template-columns: minmax(0, 410px);
+  }
+}
+@media (max-width: 760px) {
+  .se .catalog .item:last-child:nth-child(odd) {
+    grid-column: 1/-1;
+  }
+  .se .catalog .item:last-child:nth-child(odd) .view {
+    display: grid;
+    grid-template-columns: 42% minmax(0, 1fr);
+    grid-template-rows: 1fr auto 1fr;
+    gap: 0 4%;
+    border: 1px solid #e0e6ee;
+    border-radius: 16px;
+    overflow: hidden;
+    padding-right: 3%;
+  }
+  .se .catalog .item:last-child:nth-child(odd) .photo {
+    grid-row: 1/4;
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: clamp(155px, 39vw, 210px);
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .se .catalog .item:last-child:nth-child(odd) .meta {
+    align-self: end;
+    margin: 44px 0 5px;
+  }
+  .se .catalog .item:last-child:nth-child(odd) strong {
+    padding-bottom: 15px;
+  }
+  .se .item .photo > .art {
+    top: 22px;
+    max-height: 78%;
+    width: 88%;
+  }
+  .se .item .photo > span.art {
+    width: auto;
+    height: auto;
+    max-width: 88%;
+  }
+  .se .item .photo small {
+    top: 9px;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .se .item .view .art,
+  .se .item .line svg {
+    transition: transform 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .se .item .view:hover .line svg {
+    transform: translate(1px, -2px);
+    color: var(--rust);
+  }
+  .se .item .view:hover .art {
+    transform: scale(1.035);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .se .item .view:hover .art,
+  .se .tiles button:hover .art {
+    transform: none;
+  }
+}
+@media (min-width: 761px) {
+  .se .cards:has(.item:nth-child(2):last-child) .item .photo > span.art {
+    height: auto;
+    width: 84%;
+    max-height: 84%;
+  }
+}

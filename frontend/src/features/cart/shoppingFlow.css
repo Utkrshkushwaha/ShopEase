@@ -1,0 +1,242 @@
+body:has(dialog.shop-flow[open]) {
+  overflow: hidden;
+}
+.se dialog.shop-flow {
+  padding: clamp(18px, 3vw, 32px);
+  max-width: 100vw;
+  max-height: 94dvh;
+}
+.se dialog.shop-flow::backdrop {
+  background: #07142c91;
+  backdrop-filter: blur(4px);
+}
+.se dialog.shop-flow > .line:first-child {
+  margin-bottom: 20px;
+  gap: 14px;
+}
+.se .shop-flow #panelTitle {
+  font-size: clamp(22px, 3vw, 28px);
+  letter-spacing: -0.9px;
+}
+.se .shop-flow button[aria-label="Close"] {
+  background: #f0f4f9;
+  border-radius: 50%;
+  height: 38px;
+  width: 38px;
+  flex: none;
+}
+.se .shop-flow .pill {
+  background: var(--ink);
+  color: white;
+  justify-content: center;
+  min-height: 50px;
+  border-radius: 15px;
+}
+.se .shop-flow .pill:enabled:hover {
+  background: #253959;
+}
+.se dialog.focus-view {
+  width: min(94vw, 840px);
+}
+.se .focus-view #panelTitle {
+  font-size: 17px;
+  letter-spacing: 0;
+}
+.product-focus {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: clamp(20px, 3vw, 38px);
+  align-items: center;
+}
+.se dialog.focus-view .photo {
+  margin: 0;
+  aspect-ratio: 1;
+  min-width: 0;
+}
+.se .focus-view .photo .art {
+  width: 82%;
+}
+.se .shop-flow .kind {
+  color: var(--rust);
+  text-transform: uppercase;
+  letter-spacing: 1.6px;
+  font-weight: 800;
+  font-size: 12px;
+}
+.se .product-copy h2 {
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.13;
+  letter-spacing: -1px;
+  margin: 8px 0 14px;
+}
+.focus-price {
+  font-size: 23px;
+  font-weight: 700;
+}
+.se .stock,
+.se .bag-count {
+  display: inline-block;
+  background: #dcf6e7;
+  color: #135a3a;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 50px;
+  margin-top: 10px;
+}
+.se .sold {
+  color: #8f3212;
+  background: #ffeee4;
+}
+.se .product-copy p {
+  color: #4d6178;
+}
+.se .selector {
+  border-top: 1px solid #dfe6f0;
+  padding: 18px 0;
+}
+.se dialog.bag-view {
+  margin: 0 0 0 auto;
+  width: min(100vw, 515px);
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 22px 0 0 22px;
+}
+.se .bag-count {
+  margin: 0;
+  color: #883300;
+  background: #ffefdf;
+}
+.se .shop-flow .basket-row,
+.se .review-item {
+  display: grid;
+  align-items: center;
+  gap: 16px;
+  grid-template-columns: 94px minmax(0, 1fr);
+}
+.se .shop-flow .thumb {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  background: var(--studio-tint, var(--tint));
+  overflow: hidden;
+}
+.se .shop-flow .thumb .art {
+  width: 84%;
+  margin: 0;
+}
+.se .shop-flow .row-info .line {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.se .shop-flow .row-info .line:first-child {
+  align-items: flex-start;
+}
+.se .shop-flow .sum {
+  background: #f2f6fb;
+  padding: 18px;
+  border-radius: 14px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.se .shop-flow .sum b {
+  font-size: 22px;
+}
+.se .ship-label span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+}
+.se .ship-label svg {
+  color: var(--rust);
+}
+.se .summary-head {
+  margin: 26px 0 8px;
+  gap: 8px;
+}
+.se .summary-head button {
+  font-size: 14px;
+}
+.se .review-item {
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 12px 0;
+  font-size: 15px;
+}
+.se .review-item + .review-item {
+  border-top: 1px solid #e2e8ef;
+}
+.se .review-item small {
+  display: block;
+  color: #52637a;
+  font-size: 13px;
+  margin-top: 4px;
+}
+.se .shop-flow .hint {
+  text-align: center;
+  font-size: 13px;
+  color: #53647c;
+}
+.se .receipt-top,
+.se .empty-cart {
+  text-align: center;
+  padding: 32px 15px;
+  border-radius: 20px;
+  margin-bottom: 20px;
+  background: #e6f8f0;
+  color: #126047;
+}
+.se .receipt-top h3 {
+  font-size: 26px;
+  margin: 10px 0 6px;
+}
+.se .empty-cart {
+  background: #f0f5fc;
+  color: var(--ink);
+}
+@media (max-width: 640px) {
+  .se .product-focus {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .se dialog.focus-view .photo {
+    aspect-ratio: 1.55;
+  }
+  .se .focus-view .photo .art {
+    width: 59%;
+  }
+  .se dialog.bag-view {
+    border-radius: 0;
+  }
+  .se .shop-flow .basket-row {
+    grid-template-columns: 70px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .se .shop-flow .row-info .line:first-child {
+    flex-direction: column;
+  }
+  .se .shop-flow .stepper {
+    gap: 5px;
+  }
+  .se .shop-flow .stepper button {
+    width: 35px;
+  }
+  .se .shop-flow .review-item {
+    grid-template-columns: 42px minmax(0, 1fr) auto;
+    gap: 8px;
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .se .bag-view[open] {
+    animation: slide-bag 0.22s ease-out;
+  }
+  @keyframes slide-bag {
+    from {
+      transform: translateX(40px);
+      opacity: 0.4;
+    }
+  }
+}
