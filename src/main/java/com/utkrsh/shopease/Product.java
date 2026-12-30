@@ -9,6 +9,12 @@ import jakarta.persistence.JoinColumn;
 @Entity
  
 public class Product {
+    @jakarta.persistence.Column(name = "image_url", length = 2048)
+    private String imageUrl;
+
+    public String getImageUrl() { return imageUrl; }
+    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
+
    
    private String name;
    private String description;

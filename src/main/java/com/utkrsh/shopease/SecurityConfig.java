@@ -51,6 +51,7 @@ public SecurityFilterChain securityFilterChain(
             )
 .csrf(csrf -> csrf
     .ignoringRequestMatchers(
+        "/api/wishlist/**",
         "/api/users/register",
         "/api/users/login",
         "/api/cart/add",
@@ -59,6 +60,7 @@ public SecurityFilterChain securityFilterChain(
         "/api/orders/place",
         "/api/orders/{orderId}/cancel",
         "/api/categories",
+        "/api/categories/{id}/image",
         "/api/products",
 "/api/products/{id}",
 "/api/admin/orders/{orderId}/status"
@@ -141,6 +143,12 @@ public SecurityFilterChain securityFilterChain(
         "/v3/api-docs/**",
         "/v3/api-docs.yaml"
 ).permitAll()
+.requestMatchers(HttpMethod.GET, "/api/images/{id}").permitAll()
+.requestMatchers(HttpMethod.PUT, "/api/categories/{id}/image").hasRole("ADMIN")
+.requestMatchers(
+    "/api/wishlist",
+    "/api/wishlist/**"
+).authenticated()
 .anyRequest().denyAll()
                 
 )

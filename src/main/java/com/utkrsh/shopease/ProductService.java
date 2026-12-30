@@ -12,6 +12,9 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ProductService {
+    @jakarta.persistence.PersistenceContext
+    private jakarta.persistence.EntityManager db;
+
    private final ProductRepository productRepository;
 private final CategoryRepository categoryRepository;
 
@@ -66,6 +69,7 @@ private Category getValidatedCategory(Long categoryId) {
                             "Category not found"));
 }
 
+    @org.springframework.transaction.annotation.Transactional
     public Product addProduct(Product product) {
 
     validateProduct(product);
@@ -73,6 +77,7 @@ private Category getValidatedCategory(Long categoryId) {
     Category category = getValidatedCategory(
             product.getCategory().getId());
 
+    product.setImageUrl(CatalogImages.resolve(db, product.getImageUrl()));
     product.setId(null);
     product.setName(product.getName().trim());
     product.setCategory(category);
@@ -90,7 +95,8 @@ private Category getValidatedCategory(Long categoryId) {
                             HttpStatus.NOT_FOUND,
                             "Product not found"));
 }
-   public Product updateProduct(
+   @org.springframework.transaction.annotation.Transactional
+    public Product updateProduct(
         Long id, Product productDetails) {
 
     Product existingProduct = getProductById(id);
@@ -113,6 +119,9 @@ private Category getValidatedCategory(Long categoryId) {
             productDetails.getStockQuantity());
 
     existingProduct.setCategory(category);
+    if (productDetails.getImageUrl() != null) {
+        existingProduct.setImageUrl(CatalogImages.resolve(db, productDetails.getImageUrl()));
+    }
 
     return productRepository.save(existingProduct);
 }

@@ -8,6 +8,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class CategoryService {
+    @jakarta.persistence.PersistenceContext
+    private jakarta.persistence.EntityManager db;
+
 
     private final CategoryRepository categoryRepository;
 
@@ -17,6 +20,7 @@ public class CategoryService {
         this.categoryRepository = categoryRepository;
     }
 
+    @org.springframework.transaction.annotation.Transactional
     public Category createCategory(Category category) {
 
         if (category.getName() == null ||
@@ -36,7 +40,8 @@ public class CategoryService {
                     "Category already exists");
         }
 
-        category.setId(null);
+        category.setImageUrl(CatalogImages.resolve(db, category.getImageUrl()));
+    category.setId(null);
         category.setName(name);
 
         return categoryRepository.save(category);
@@ -44,5 +49,13 @@ public class CategoryService {
 
     public List<Category> getAllCategories() {
         return categoryRepository.findAll();
+    }
+
+    @org.springframework.transaction.annotation.Transactional
+    public Category changeImage(Long id, String imageUrl) {
+        Category category = categoryRepository.findById(id).orElseThrow(() ->
+            new ResponseStatusException(HttpStatus.NOT_FOUND, "Category not found"));
+        category.setImageUrl(CatalogImages.resolve(db, imageUrl));
+        return category;
     }
 }

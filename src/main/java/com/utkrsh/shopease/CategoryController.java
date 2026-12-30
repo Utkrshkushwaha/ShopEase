@@ -37,4 +37,15 @@ public class CategoryController {
         return ResponseEntity.status(201)
                 .body(categoryService.createCategory(category));
     }
+
+    public record ImageRequest(String imageUrl) {}
+
+    @PutMapping("/{id}/image")
+    @PreAuthorize("hasRole('ADMIN')")
+    @SecurityRequirement(name = "bearerAuth")
+    public Category changeImage(@PathVariable("id") Long id, @RequestBody ImageRequest request) {
+        if (request.imageUrl() == null) throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.BAD_REQUEST, "Specify imageUrl or an empty string");
+        return categoryService.changeImage(id, request.imageUrl());
+    }
 }
