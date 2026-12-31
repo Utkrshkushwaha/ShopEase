@@ -1,3 +1,4 @@
+import EasyBot from "./EasyBot";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -169,14 +170,14 @@ export default function ShoppingAssistant({ shopping, products, hidden }) {
     <>
       {!hidden && (
         <button
-          className="sai-launch"
+          className="easy-launch" title="Ask ShopEase AI"
           type="button"
           onClick={show}
           aria-label="Ask ShopEase AI"
           aria-haspopup="dialog"
         >
-          <Sparkles size={21} />
-          <span>Ask ShopEase</span>
+          <EasyBot />
+          <span className="easy-label">Ask AI</span>
         </button>
       )}
       {createPortal(
@@ -191,7 +192,7 @@ export default function ShoppingAssistant({ shopping, products, hidden }) {
           <div className="sai-frame">
             <div className="sai-head">
               <span className="sai-mark">
-                <Sparkles size={22} />
+                <EasyBot />
               </span>
               <div>
                 <h2 id="sai-title">ShopEase AI</h2>

@@ -54,6 +54,8 @@ public SecurityFilterChain securityFilterChain(
             )
 .csrf(csrf -> csrf
     .ignoringRequestMatchers(
+        "/api/users/change-password",
+        "/api/users/profile",
         "/api/ai/chat",
         "/api/wishlist/**",
         "/api/users/register",
@@ -96,6 +98,9 @@ public SecurityFilterChain securityFilterChain(
 ).permitAll() 
                 
                 .requestMatchers("/api/users/me").authenticated()
+                .requestMatchers(HttpMethod.GET, "/api/users/profile").authenticated()
+                .requestMatchers(HttpMethod.PUT, "/api/users/profile").authenticated()
+                .requestMatchers(HttpMethod.PUT, "/api/users/change-password").authenticated()
 .requestMatchers(HttpMethod.POST, "/api/cart/add").authenticated()
 .requestMatchers(HttpMethod.GET, "/api/cart").authenticated()
 .requestMatchers(HttpMethod.PUT, "/api/cart/update").authenticated()

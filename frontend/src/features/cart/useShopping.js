@@ -18,6 +18,7 @@ function sameCart(a, b) {
 
 export default function useShopping(refreshProducts) {
   const [panel, setPanel] = useState(null);
+  const [profile, setProfile] = useState(null);
   const [token, setToken] = useState("");
   const [cart, setCart] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -34,6 +35,7 @@ export default function useShopping(refreshProducts) {
     setPanel(next);
   }
   function reset() {
+    setProfile(null);
     setHistory([]);
     setDetail(null);
     setToken("");
@@ -63,6 +65,21 @@ export default function useShopping(refreshProducts) {
       return fresh;
     }
     try {
+      if (action === "changePassword") {
+        await accountRequest("/users/change-password", key, data, "PUT");
+        reset();
+        setPanel("login");
+        setMessage("Password changed. Sign in again with your new password.");
+        return;
+      }
+      if (action === "profile" || action === "saveProfile") {
+        const saving = action === "saveProfile";
+        const result = await accountRequest("/users/profile", key,
+          saving ? data : undefined, saving ? "PUT" : "GET");
+        if (typeof result?.email !== "string" || typeof result?.name !== "string") throw new Error();
+        setProfile(result);
+        return true;
+      }
       if (action === "history") {
         const rows = await accountRequest("/orders/history", key);
         if (!Array.isArray(rows)) throw new Error();
@@ -112,6 +129,13 @@ export default function useShopping(refreshProducts) {
         if (typeof key !== "string" || key.split(".").length !== 3)
           throw new Error("Invalid sign-in response");
         setToken(key);
+        try {
+          const result = await accountRequest("/users/profile", key);
+          if (typeof result?.name === "string" && typeof result.email === "string") setProfile(result);
+        } catch (error) {
+          if (error.status === 401) throw error;
+          setProfile(null);
+        }
         setEmail(data.email);
         setPanel(null);
         try {
@@ -170,6 +194,17 @@ export default function useShopping(refreshProducts) {
         setMessage(err.message);
         return;
       }
+      if (action === "changePassword") {
+        setMessage(err.status === 400 ? "Check your current password and the new password requirements." :
+          err.status === 429 ? "Too many attempts. Please wait before trying again." :
+          "Change unconfirmed. Try signing in again before retrying.");
+        return;
+      }
+      if (action === "saveProfile" || action === "profile") {
+        setMessage(err.status === 400 ? "Check your name, phone and address." :
+          action === "profile" ? "Could not load your profile. Please retry." : "Save unconfirmed. Check your connection and retry.");
+        return false;
+      }
       if (action === "cancel") {
         setPanel("account");
         setMessage(
@@ -209,6 +244,7 @@ export default function useShopping(refreshProducts) {
     }
   }
   return {
+    profile,
     panel,
     cart,
     busy,

@@ -506,40 +506,7 @@
     animation: none;
   }
 }
-@media (min-width: 761px) {
-  .se .cards:has(.item:nth-child(2):last-child) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .se .cards:has(.item:nth-child(2):last-child) .view {
-    display: grid;
-    grid-template-columns: 43% 1fr;
-    grid-template-rows: 1fr auto 1fr;
-    column-gap: 5%;
-    border: 1px solid #dce3ea;
-    border-radius: 18px;
-    overflow: hidden;
-    padding-right: 4%;
-    height: 100%;
-  }
-  .se .cards:has(.item:nth-child(2):last-child) .photo {
-    grid-row: 1/4;
-    aspect-ratio: auto;
-    height: clamp(175px, 16vw, 220px);
-    border-radius: 0;
-  }
-  .se .cards:has(.item:nth-child(2):last-child) .meta {
-    align-self: end;
-    margin: 38px 0 5px;
-  }
-  .se .cards:has(.item:nth-child(2):last-child) .heart {
-    border: 1px solid #dce3ea;
-    top: 6px;
-    right: 6px;
-  }
-  .se .cards:has(.item:nth-child(2):last-child) .art {
-    max-width: 185px;
-  }
-}
+
 /* Search bar focus fix */
 
 .se header input:focus,
@@ -556,4 +523,50 @@
 
 .se header form {
   transition: box-shadow 0.25s ease;
+}
+
+/* ShopEase Mobile Polish */
+@media (max-width: 760px) {
+
+  .se .campaign {
+    padding: 16px 12px 8px;
+  }
+
+  .se .campaign h1 {
+    font-size: clamp(32px, 9vw, 40px);
+    margin: 6px 0;
+  }
+
+  .se .campaign p {
+    margin: 6px auto 10px;
+  }
+
+  .se .campaign .pill {
+    min-height: 44px;
+  }
+
+  .se .campaign img {
+    height: clamp(130px, 37vw, 175px);
+    margin-top: 6px;
+    object-fit: contain;
+  }
+
+  .se .cards .item:not(:last-child:nth-child(odd)) .line {
+    min-height: 2.8em;
+    font-size: 15px;
+    line-height: 1.4;
+    align-items: flex-start;
+  }
+
+  .se .item .photo small {
+    font-size: 11px;
+  }
+}
+
+/* ShopEase Wide Navbar */
+@media (min-width: 1421px) {
+  .se header .wrap.bar {
+    width: min(93%, 1370px);
+    margin-inline: auto;
+  }
 }

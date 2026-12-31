@@ -1,6 +1,7 @@
 import { ShoppingBag, Search, Heart, User, ShoppingCart } from "lucide-react";
 
 export default function Navbar({
+  firstName,
   input,
   setInput,
   browse,
@@ -55,7 +56,7 @@ export default function Navbar({
             onClick={() => open(signedIn ? "account" : "login")}
           >
             <User />
-            <span>{signedIn ? "Account" : "Login"}</span>
+            <span className="profile-name">{signedIn ? firstName || "Account" : "Login"}</span>
           </button>
           <button
             disabled={busy}

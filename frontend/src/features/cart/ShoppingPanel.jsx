@@ -1,3 +1,5 @@
+import ChangePassword from "../account/ChangePassword";
+import CustomerProfile from "../account/CustomerProfile";
 import PasswordRecovery from "../auth/PasswordRecovery";
 import ProductDetail from "./ProductDetail";
 import "./shoppingFlow.css";
@@ -10,6 +12,7 @@ import Checkout from "../orders/Checkout";
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 export default function ShoppingPanel({
+  profile, showWishlist,
   signedIn,
   products,
   panel,
@@ -37,10 +40,11 @@ export default function ShoppingPanel({
     if (dialog.current) dialog.current.scrollTop = 0;
   }, [panel]);
   const p = typeof panel === "object" ? panel : null;
-  const [address, setAddress] = useState("");
+  const [draftAddress, setAddress] = useState(null);
+  const address = draftAddress ?? profile?.address ?? "";
   const drawer = ["cart", "checkout", "success"].includes(panel);
   if (panel === "admin" && admin)
-    return <AdminDashboard api={admin} close={close} />;
+    return <AdminDashboard onProfile={() => open("account")} onSignOut={() => act("logout")} api={admin} close={close} />;
   return (
     <dialog
       ref={dialog}
@@ -65,6 +69,7 @@ export default function ShoppingPanel({
                 login: "Welcome back!",
                 recovery: "Password recovery",
                 account: "Your account",
+                changePassword: "Change password",
                 register: "Create your account",
                 checkout: "Review your order",
                 success: "Order placed",
@@ -85,33 +90,9 @@ export default function ShoppingPanel({
           {...{ email, act, busy, open }}
         />
       )}
+      {panel === "changePassword" && <ChangePassword {...{email, busy, act, open}} />}
       {panel === "account" && (
-        <>
-          <p>{email}</p>
-          {admin && (
-            <button
-              className="pill"
-              style={{ marginBottom: 12, background: "#24466d" }}
-              onClick={() => open("admin")}
-            >
-              Admin dashboard
-            </button>
-          )}
-          <button
-            className="pill"
-            disabled={busy}
-            onClick={() => act("history")}
-          >
-            My orders
-          </button>
-          <button
-            className="switch"
-            disabled={busy}
-            onClick={() => act("logout")}
-          >
-            Sign out
-          </button>
-        </>
+        <CustomerProfile {...{profile, email, act, open, busy, showWishlist, admin}} />
       )}
       {panel === "cart" && (
         <CartView products={products} {...{ cart, act, open, busy, close }} />
@@ -138,7 +119,7 @@ export default function ShoppingPanel({
       {message && (
         <p
           role="status"
-          className={message.startsWith("Account created") ? "placed" : "issue"}
+          className={(message.startsWith("Account created") || message.startsWith("Password changed")) ? "placed" : "issue"}
         >
           {message}
         </p>

@@ -1,0 +1,20 @@
+.se .profile-name { max-width: 12ch; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.se dialog:has(.my-profile) { width: min(94vw, 530px); padding: clamp(18px,4vw,30px); }
+.se .profile-id { display:flex; gap:14px; align-items:center; background:#101d32; color:white; border-radius:16px; padding:20px; margin:18px 0; font-size:14px; overflow-wrap:anywhere; }
+.se .profile-id strong { font-size:20px; display:block; }
+.se .profile-id > span { display:grid; place-items:center; border-radius:50%; background:#ffdbbb; color:#101d32; flex:0 0 50px; height:50px; font-weight:850; font-size:19px; }
+.se .profile-heading,.se .profile-buttons,.se .profile-admin-links { display:flex; align-items:center; justify-content:space-between; gap:18px; }
+.se .profile-heading h3 { margin:0; font-size:18px; }
+.se .profile-heading button,.se .profile-admin-links button,.se .profile-actions button:last-child { color:#a83b00; min-height:44px; }
+.se .my-profile dl { margin:0 0 22px; }
+.se .my-profile dt { font-size:14px; display:flex; gap:5px; align-items:center; color:#50617a; margin:12px 0 3px; }
+.se .my-profile dd { margin:0; font-weight:600; overflow-wrap:anywhere; white-space:pre-wrap; }
+.se .my-profile label { font-weight:650; font-size:14px; }
+.se .my-profile :is(input,textarea) { width:100%; padding:11px; border:1px solid #cdd7e3; border-radius:10px; font:400 16px/1.4 ShopDM,sans-serif; color:inherit; margin-top:5px; resize:vertical; background:#f8fafc; }
+.se .profile-buttons .pill { margin:0; width:auto; }
+.se .profile-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; }
+.se .profile-actions button { padding:11px 6px; min-height:46px; border-radius:12px; background:#f3f6fb; font-size:14px; }
+.se .profile-actions button:hover { background:#ffebdc; }
+.se .profile-actions button:nth-last-child(5) { grid-column:1/-1; }
+.se .my-profile [role=status] { margin-top:12px; font-size:14px; }
+@media(max-width:405px) { .se .profile-actions { grid-template-columns:1fr; gap:5px; } }

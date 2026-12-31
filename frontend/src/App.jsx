@@ -97,6 +97,7 @@ export default function App() {
   return (
     <div className="se">
       <Navbar
+        firstName={shopping.profile?.name?.trim().split(/\s+/)[0]}
         {...{ input, setInput, browse, open, act, busy }}
         signedIn={signedIn}
         saved={saved.length}
@@ -226,6 +227,7 @@ export default function App() {
       />
       {panel && (
         <ShoppingPanel
+          showWishlist={() => { open(null); browse({ saved: true }); }}
           products={products.items}
           {...shopping}
           close={() => open(null)}

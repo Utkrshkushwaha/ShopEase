@@ -37,7 +37,7 @@ const describe = (err) =>
     409: "The record conflicts with existing data. Refresh before trying again.",
   })[err.status] || "Couldn’t verify the result. Refresh before retrying.";
 
-export default function AdminDashboard({ api, close }) {
+export default function AdminDashboard({ api, close, onProfile, onSignOut }) {
   const dialog = useRef(null);
   const [tab, setTab] = useState("Orders");
   const [page, setPage] = useState(0);
@@ -244,6 +244,10 @@ export default function AdminDashboard({ api, close }) {
             </button>
           )}
         </div>
+        {!editor && <div className="profile-admin-links">
+          <button disabled={busy} onClick={onProfile}>My profile</button>
+          <button disabled={busy} onClick={onSignOut}>Sign out</button>
+        </div>}
         <div className="metrics">
           {tabs.map((t, k) => {
             const Icon = icons[k];

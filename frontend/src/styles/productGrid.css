@@ -37,21 +37,7 @@
 .se .item .heart {
   z-index: 1;
 }
-@media (min-width: 761px) {
-  .se .catalog .cards:has(> .item:is(:nth-child(3), :nth-child(6)):last-child) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(16px, 1.65vw, 28px);
-  }
-  .se
-    .catalog
-    .cards:has(> .item:is(:nth-child(3), :nth-child(6)):last-child)
-    .photo {
-    aspect-ratio: 1.38;
-  }
-  .se .catalog .cards:has(> .item:only-child) {
-    grid-template-columns: minmax(0, 410px);
-  }
-}
+
 @media (max-width: 760px) {
   .se .catalog .item:last-child:nth-child(odd) {
     grid-column: 1/-1;
@@ -114,10 +100,4 @@
     transform: none;
   }
 }
-@media (min-width: 761px) {
-  .se .cards:has(.item:nth-child(2):last-child) .item .photo > span.art {
-    height: auto;
-    width: 84%;
-    max-height: 84%;
-  }
-}
+
