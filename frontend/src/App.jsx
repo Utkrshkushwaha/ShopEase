@@ -1,3 +1,4 @@
+import ShoppingAssistant from "./features/ai/ShoppingAssistant";
 import { useEffect, useState } from "react";
 import { X, Heart } from "lucide-react";
 import Footer from "./components/layout/Footer";
@@ -217,6 +218,12 @@ export default function App() {
           </button>
         </div>
       )}
+      <ShoppingAssistant
+        key={shopping.signedIn ? "member" : "guest"}
+        shopping={shopping}
+        products={products.items}
+        hidden={Boolean(panel || notice)}
+      />
       {panel && (
         <ShoppingPanel
           products={products.items}

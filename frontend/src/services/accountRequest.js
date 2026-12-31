@@ -14,7 +14,7 @@ export async function accountRequest(
     method,
     headers,
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(20000),
+    signal: AbortSignal.timeout(path === "/ai/chat" ? 40000 : 20000),
   });
   if (!response.ok) {
     const messages = {

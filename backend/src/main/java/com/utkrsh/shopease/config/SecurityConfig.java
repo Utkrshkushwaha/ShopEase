@@ -54,6 +54,7 @@ public SecurityFilterChain securityFilterChain(
             )
 .csrf(csrf -> csrf
     .ignoringRequestMatchers(
+        "/api/ai/chat",
         "/api/wishlist/**",
         "/api/users/register",
         "/api/users/forgot-password",
@@ -156,6 +157,8 @@ public SecurityFilterChain securityFilterChain(
     "/api/wishlist",
     "/api/wishlist/**"
 ).authenticated()
+.requestMatchers(HttpMethod.POST,
+        "/api/ai/chat").authenticated()
 .anyRequest().denyAll()
                 
 )
