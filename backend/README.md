@@ -265,7 +265,7 @@ The application provides structured error responses.
 
 ## Author
 
-**Utkarsh Kushwaha**
+**Utkrsh Kushwaha**
 
 B.Tech Computer Science Engineering
 

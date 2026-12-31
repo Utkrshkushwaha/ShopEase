@@ -188,4 +188,4 @@ At commit `44ec9d5`, all **37 backend tests** passed with no skips. The frontend
 
 ## Author
 
-[Utkarsh Kushwaha](https://github.com/Utkrshkushwaha) · B.Tech, Computer Science and Engineering
+[Utkrsh Kushwaha](https://github.com/Utkrshkushwaha) · B.Tech, Computer Science and Engineering

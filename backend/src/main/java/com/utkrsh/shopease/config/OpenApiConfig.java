@@ -17,7 +17,7 @@ import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
                 + "authentication, shopping carts, orders "
                 + "and administration.",
         contact = @Contact(
-            name = "Utkarsh Kushwaha",
+            name = "Utkrsh Kushwaha",
             url = "https://github.com/Utkrshkushwaha"
         )
     )
