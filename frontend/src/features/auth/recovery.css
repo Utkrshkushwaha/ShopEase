@@ -1,0 +1,110 @@
+.se dialog .auth-form .re-link,
+.se dialog .re-back {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #a63906;
+  background: none;
+  padding: 9px 0;
+  width: auto;
+}
+.se dialog .auth-form .re-forgot {
+  margin: 3px 0 -10px auto;
+}
+.se dialog .re-back {
+  margin: 10px auto 0;
+}
+.se dialog .re-link:hover,
+.se dialog .re-back:hover {
+  text-decoration: underline;
+}
+.se dialog .re-link:disabled {
+  color: #64748b;
+  text-decoration: none;
+}
+.se dialog:has(.recovery) {
+  max-height: 90dvh;
+  overflow-y: auto;
+}
+.se dialog .recovery {
+  display: flex;
+  flex-direction: column;
+  color: #101d32;
+}
+.se dialog .recovery p {
+  font-size: 15px;
+  line-height: 1.5;
+  color: #52637b;
+  margin: 0;
+}
+.se dialog .recovery input {
+  width: 100%;
+  margin: 0;
+  box-sizing: border-box;
+  min-width: 0;
+}
+.se dialog .recovery #re-code {
+  text-align: center;
+  letter-spacing: 0.42em;
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.se .re-progress {
+  display: flex;
+  gap: 6px;
+  margin: 16px 0 20px;
+}
+.se .re-progress span {
+  background: #e5ebf2;
+  border-radius: 5px;
+  flex: 1;
+  height: 4px;
+}
+.se .re-progress span:first-child,
+.se .re-progress .filled {
+  background: #f97316;
+}
+.se .re-info,
+.se .re-success {
+  border-radius: 14px;
+  background: #eff6ff;
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  line-height: 1.55;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.se .re-info svg {
+  flex-shrink: 0;
+  color: #24466d;
+}
+.se .re-row {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.se .re-success {
+  margin-top: 20px;
+  align-items: center;
+  text-align: center;
+  flex-direction: column;
+  background: #edfaf4;
+}
+.se .re-success svg {
+  color: #067653;
+}
+.se .re-success strong {
+  font-size: 20px;
+}
+.se dialog .recovery .re-error {
+  color: #a82020;
+  background: #fff1ee;
+  padding: 12px;
+  border-radius: 10px;
+  margin-top: 14px;
+  font-size: 14px;
+}

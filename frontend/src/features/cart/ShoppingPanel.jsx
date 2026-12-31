@@ -1,4 +1,5 @@
-﻿import ProductDetail from "./ProductDetail";
+import PasswordRecovery from "../auth/PasswordRecovery";
+import ProductDetail from "./ProductDetail";
 import "./shoppingFlow.css";
 import { useState } from "react";
 import AdminDashboard from "../admin/AdminDashboard";
@@ -62,6 +63,7 @@ export default function ShoppingPanel({
                 confirmCancel: "Cancel order?",
                 cart: "Your cart",
                 login: "Welcome back!",
+                recovery: "Password recovery",
                 account: "Your account",
                 register: "Create your account",
                 checkout: "Review your order",
@@ -73,6 +75,9 @@ export default function ShoppingPanel({
         </button>
       </div>
       {p && <ProductDetail {...{ p, busy, act, signedIn }} />}
+      {panel === "recovery" && (
+        <PasswordRecovery email={email} open={open} />
+      )}
       {["login", "register"].includes(panel) && (
         <AccountForm
           key={panel}

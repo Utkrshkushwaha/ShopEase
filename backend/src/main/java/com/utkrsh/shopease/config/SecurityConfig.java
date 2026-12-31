@@ -2,6 +2,8 @@ package com.utkrsh.shopease.config;
 
 import com.utkrsh.shopease.security.SecurityErrorHandler;
 import java.util.List;
+import com.utkrsh.shopease.repository.UserRepository;
+import org.springframework.security.oauth2.jwt.BadJwtException;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -54,6 +56,8 @@ public SecurityFilterChain securityFilterChain(
     .ignoringRequestMatchers(
         "/api/wishlist/**",
         "/api/users/register",
+        "/api/users/forgot-password",
+        "/api/users/reset-password",
         "/api/users/login",
         "/api/cart/add",
         "/api/cart/update",
@@ -74,6 +78,8 @@ public SecurityFilterChain securityFilterChain(
                 .requestMatchers(
                     HttpMethod.POST,
                     "/api/users/register",
+        "/api/users/forgot-password",
+        "/api/users/reset-password",
                     "/api/users/login"
                 ).permitAll()
 
@@ -193,17 +199,47 @@ return http.build();
     }
     @Bean
 public JwtDecoder jwtDecoder(
-        @Value("${jwt.secret}") String secret) {
+        @Value("${jwt.secret}") String secret,
+        UserRepository userRepository) {
 
     byte[] keyBytes = Base64.getDecoder().decode(secret);
 
     SecretKey key = new SecretKeySpec(
             keyBytes, "HmacSHA256");
 
-    return NimbusJwtDecoder
+    NimbusJwtDecoder decoder = NimbusJwtDecoder
             .withSecretKey(key)
             .macAlgorithm(MacAlgorithm.HS256)
             .build();
+
+    return token -> {
+
+        var jwt = decoder.decode(token);
+
+        Long userId;
+
+        try {
+            userId = Long.valueOf(jwt.getSubject());
+        } catch (NumberFormatException ex) {
+            throw new BadJwtException("Invalid token");
+        }
+
+        var user = userRepository.findById(userId)
+                .orElseThrow(() ->
+                        new BadJwtException("Invalid token"));
+
+        Object version = jwt.getClaims().get("tokenVersion");
+        Object role = jwt.getClaims().get("role");
+
+        if (!Long.toString(user.getTokenVersion()).equals(version)
+                || !user.getRole().name().equals(role)) {
+
+            throw new BadJwtException(
+                    "Session expired. Please sign in again.");
+        }
+
+        return jwt;
+    };
 }
 
 @Bean

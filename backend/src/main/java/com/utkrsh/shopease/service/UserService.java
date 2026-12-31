@@ -57,7 +57,8 @@ public class UserService {
 
        return jwtService.generateToken(
         user.getId(),
-        user.getRole()
+        user.getRole(),
+        user.getTokenVersion()
 );
 
     }

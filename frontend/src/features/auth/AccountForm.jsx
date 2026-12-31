@@ -96,6 +96,13 @@ export default function AccountForm({
         </button>
       </div>
 
+      {!register && (
+        <button type="button" className="re-link re-forgot" disabled={busy}
+          onClick={() => open("recovery")}>
+          Forgot password?
+        </button>
+      )}
+
       <button className="auth-submit" disabled={busy}>
         {busy ? "Please wait..." :
           register ? "Create account" : "Sign in"}

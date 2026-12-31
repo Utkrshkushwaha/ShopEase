@@ -88,4 +88,15 @@ public void setRole(Role role) {
     this.role = role;
 }
    
+
+    @Column(nullable = false, columnDefinition = "BIGINT DEFAULT 0")
+    private long tokenVersion = 0L;
+
+    public long getTokenVersion() {
+        return tokenVersion;
+    }
+
+    public void incrementTokenVersion() {
+        this.tokenVersion = Math.incrementExact(this.tokenVersion);
+    }
 }

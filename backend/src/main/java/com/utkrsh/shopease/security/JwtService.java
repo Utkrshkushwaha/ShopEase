@@ -39,13 +39,14 @@ public class JwtService {
         this.expiration = expiration;
     }
 
-    public String generateToken(Long userId, Role role) {
+    public String generateToken(Long userId, Role role, long tokenVersion) {
 
         Instant now = Instant.now();
 
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .subject(userId.toString())
                 .claim("role", role.name())
+                .claim("tokenVersion", Long.toString(tokenVersion))
                 .issuedAt(now)
                 .expiresAt(now.plusMillis(expiration))
                 .build();
