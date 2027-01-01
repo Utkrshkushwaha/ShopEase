@@ -1,25 +1,29 @@
 # ShopEase
 
-A full-stack store built with **React, Spring Boot and MySQL**. Shoppers can ask Gemini for recommendations within a budget, open a matching product and place an order. Administrators manage the catalogue, inventory and order status from a separate dashboard.
+**[Open the live store](https://shopease-ssr8.onrender.com/) Â· [Browse the products API](https://shopease-backend-4ki9.onrender.com/api/products) Â· [Run locally](#run-locally)**
 
-[Shopping assistant](#shopping-assistant) · [Architecture](#architecture) · [Run locally](#run-locally) · [API guide](#api-guide) · [Tests](#tests)
+![Java 25](https://img.shields.io/badge/Java-25-172a46) ![Spring Boot 4](https://img.shields.io/badge/Spring_Boot-4-38742a) ![React 19](https://img.shields.io/badge/React-19-096681) ![TiDB Cloud](https://img.shields.io/badge/TiDB-Cloud-b83c16)
+
+ShopEase is a full-stack e-commerce demo with a React storefront and a Spring Boot API. Ask Gemini for products within a budget, check stock and place a demo order. Administrators manage the catalogue, inventory and order status.
+
+> **Try it** Â· Browse without signing in, or create a customer account to use the assistant and checkout. Use a sample delivery address. Checkout creates a demo order without collecting payment. The first request may take longer while the backend starts.
 
 ![ShopEase storefront with search, a footwear campaign and five product categories](docs/screenshots/store.png)
 
-> Checkout creates demonstration orders. ShopEase does not collect card details or process payments. Screenshots use sample data and a simulated assistant response.
+[Shopping assistant](#shopping-assistant) Â· [Checkout](#what-happens-at-checkout) Â· [Architecture](#architecture) Â· [Performance](#performance) Â· [API guide](#api-guide) Â· [Tests](#tests)
 
 ## Shopping assistant
 
-A customer can ask **“Which products under ₹2,000 are in stock?”** and open a product directly from the answer. In the example below, the assistant suggests Sports Shoes at ₹1,499 and a cotton T-shirt at ₹549.
+A customer can ask **â€œWhich products under â‚¹2,000 are in stock?â€** and open a product directly from the answer. In the example below, the assistant suggests Sports Shoes at â‚¹1,499 and a cotton T-shirt at â‚¹549.
 
 <p align="center">
   <img src="docs/screenshots/mobile.png" width="35%" alt="Mobile homepage with a compact assistant beside search">
   &nbsp;&nbsp;
-  <img src="docs/screenshots/assistant.png" width="35%" alt="ShopEase AI comparing two products under ₹2,000 with links to the product details">
+  <img src="docs/screenshots/assistant.png" width="35%" alt="ShopEase AI comparing two products under â‚¹2,000 with links to the product details">
 </p>
 
 1. React sends the signed-in customer's question to `POST /api/ai/chat` with a bearer token.
-2. Spring Security verifies the token. The backend reads up to **20 products, lowest price first**, from MySQL. It finishes the database read before calling Gemini.
+2. Spring Security verifies the token. The backend reads up to **20 products, lowest price first**, from the catalogue database. It finishes the database read before calling Gemini.
 3. Gemini receives the question and a snapshot of public product names, categories, prices, availability and descriptions. The API key stays on the server.
 4. React matches product names in the answer against the loaded products and displays links to their details.
 
@@ -37,7 +41,7 @@ Each question stands alone. On larger catalogues, the assistant sees only a subs
 
 ### Store administration
 
-![Admin dashboard displaying catalogue counts and four orders in different states](docs/screenshots/admin.png)
+![Live admin dashboard displaying catalogue counts and a cancelled demo order](docs/screenshots/admin.png)
 
 New accounts receive the `CUSTOMER` role. A trusted database administrator can grant `ADMIN` to a verified account. Sign in again after a role change. Spring Security enforces access to admin operations on the server.
 
@@ -45,29 +49,35 @@ New accounts receive the `CUSTOMER` role. A trusted database administrator can g
 
 The backend identifies the customer from the JWT, loads the cart and locks inventory records while checking stock. It calculates the total from database prices, saves the product name and unit price on each order item, then clears the cart. Later catalogue edits leave the recorded purchase prices intact.
 
-The normal order sequence is **PLACED → CONFIRMED → SHIPPED → DELIVERED**. Customers can cancel a placed or confirmed order. Cancellation restores stock once.
+The normal order sequence is **PLACED â†’ CONFIRMED â†’ SHIPPED â†’ DELIVERED**. Customers can cancel a placed or confirmed order. Cancellation restores stock once.
 
-A manual checkout of two ₹549 T-shirts and one ₹1,499 pair of shoes produced a **₹2,597** order.
-
-| Product | Starting stock | After checkout | After cancellation |
-| --- | ---: | ---: | ---: |
-| T-shirt | 45 | 43 | 45 |
-| Sports shoes | 20 | 19 | 20 |
-
-A second cancellation returned `409 Conflict`.
+For example, the live checkout test used two T-shirts at â‚¹549 each. The order history showed a total of **â‚¹1,098** and reflected the cancellation.
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-    UI["React storefront and admin UI"] -->|HTTP and JSON| Sec["Spring Security"]
-    Sec --> API["REST controllers and validation"]
-    API --> Services["Application services"]
-    Services --> Data["Spring Data JPA and Hibernate"]
-    Data --> DB[(MySQL)]
-    Services -->|Question and catalogue snapshot| AI["Gemini API"]
-    Services -->|Password recovery| SMTP["SMTP mail server"]
+    UI["React + Vite on Render"] -->|HTTPS and JSON| API["Spring Boot on Render Â· Docker"]
+    API --> Security["Spring Security Â· JWT and roles"]
+    Security --> Services["Controllers and services"]
+    Services --> JPA["Spring Data JPA Â· Hibernate"]
+    JPA --> DB[("TiDB Cloud Â· MySQL compatible")]
+    Services -->|Question and catalogue snapshot| AI["Google Gemini API"]
+    Services -->|Recovery code over HTTPS| Mail["Brevo transactional email"]
 ```
+
+### Deployment
+
+| Component | How it runs |
+| --- | --- |
+| Frontend | Render serves the Vite build. Set `VITE_API_BASE_URL` to the backend URL ending in `/api` at build time. |
+| Backend | Render builds the [backend Dockerfile](backend/Dockerfile). The [production profile](backend/src/main/resources/application-prod.properties) reads environment variables. Set `FRONTEND_URL` to the exact storefront origin for CORS. |
+| Database | Local development uses MySQL 8. Production uses TiDB Cloud over TLS. The [custom Hibernate dialect](backend/src/main/java/com/utkrsh/shopease/config/TiDBDialect.java) disables alias-specific lock clauses while preserving pessimistic locking. |
+| Password recovery | Production sends a five-minute code through Brevo's HTTPS API. Local development uses SMTP. The backend stores a hash of the code and limits retries. |
+
+Use the [environment template](.env.example) for configuration names. Keep database passwords, signing keys and API credentials in server-side secrets. Only public configuration belongs in the frontend build.
+
+### Codebase
 
 | Directory | Responsibilities | Technologies |
 | --- | --- | --- |
@@ -78,6 +88,24 @@ flowchart TD
 **Data model.** A category groups products. A cart belongs to a customer and holds product quantities. Wishlist entries associate users with products. Each order belongs to a customer and contains order items with purchase-time prices.
 
 **Account security.** BCrypt hashes passwords. The backend checks each signed JWT against the user's current role and token version. Changing a password increments that version, invalidating older sessions. Login attempts are rate-limited. The profile API returns only name, email, phone and address.
+
+## Performance
+
+The hero image offers 420, 768, 1152 and 1536 pixel widths. The browser selects a source for the screen and prioritizes the image. Five placeholder tiles reserve space for the current categories while the API responds.
+
+[PageSpeed Insights report](https://pagespeed.web.dev/analysis/https-shopease-ssr8-onrender-com/1g2ij03wmi4xxtmlyxuhna?form_factor=mobile) Â· Homepage tested on 1 January 2027 after deployment of `820c62d`.
+
+| Lighthouse metric | Mobile | Desktop |
+| --- | ---: | ---: |
+| Performance | 100 | 100 |
+| Accessibility | 100 | 100 |
+| Best Practices | 100 | 100 |
+| SEO | 100 | 100 |
+| Largest Contentful Paint | 1.3 s | 0.4 s |
+| Total Blocking Time | 0 ms | 0 ms |
+| Cumulative Layout Shift | 0 | 0 |
+
+These are results from a single lab run. Real-user data was unavailable. Results can vary by device, network and server startup time.
 
 ## Run locally
 
@@ -184,8 +212,8 @@ npm audit
 Pop-Location
 ```
 
-At commit `44ec9d5`, all **37 backend tests** passed with no skips. The frontend production build succeeded and Oxlint reported zero warnings and errors. These checks cover service logic, catalogue preparation and application startup. Live email delivery and external AI responses require separate verification.
+The latest recorded local run passed **37 backend tests** with no skips. The frontend production build passed and Oxlint reported zero warnings and errors. Manual checks on the deployed store covered password recovery and login, Gemini recommendations, order placement and cancellation, and admin catalogue changes.
 
 ## Author
 
-[Utkrsh Kushwaha](https://github.com/Utkrshkushwaha) · B.Tech, Computer Science and Engineering
+[Utkrsh Kushwaha](https://github.com/Utkrshkushwaha) Â· B.Tech, Computer Science and Engineering
