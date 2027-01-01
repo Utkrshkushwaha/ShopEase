@@ -1,25 +1,25 @@
 # ShopEase
 
-**[Open the live store](https://shopease-ssr8.onrender.com/) Â· [Browse the products API](https://shopease-backend-4ki9.onrender.com/api/products) Â· [Run locally](#run-locally)**
+**[Open the live store](https://shopease-ssr8.onrender.com/) · [Browse the products API](https://shopease-backend-4ki9.onrender.com/api/products) · [Run locally](#run-locally)**
 
 ![Java 25](https://img.shields.io/badge/Java-25-172a46) ![Spring Boot 4](https://img.shields.io/badge/Spring_Boot-4-38742a) ![React 19](https://img.shields.io/badge/React-19-096681) ![TiDB Cloud](https://img.shields.io/badge/TiDB-Cloud-b83c16)
 
 ShopEase is a full-stack e-commerce demo with a React storefront and a Spring Boot API. Ask Gemini for products within a budget, check stock and place a demo order. Administrators manage the catalogue, inventory and order status.
 
-> **Try it** Â· Browse without signing in, or create a customer account to use the assistant and checkout. Use a sample delivery address. Checkout creates a demo order without collecting payment. The first request may take longer while the backend starts.
+> **Try it** · Browse without signing in, or create a customer account to use the assistant and checkout. Use a sample delivery address. Checkout creates a demo order without collecting payment. The first request may take longer while the backend starts.
 
 ![ShopEase storefront with search, a footwear campaign and five product categories](docs/screenshots/store.png)
 
-[Shopping assistant](#shopping-assistant) Â· [Checkout](#what-happens-at-checkout) Â· [Architecture](#architecture) Â· [Performance](#performance) Â· [API guide](#api-guide) Â· [Tests](#tests)
+[Shopping assistant](#shopping-assistant) · [Checkout](#what-happens-at-checkout) · [Architecture](#architecture) · [Performance](#performance) · [API guide](#api-guide) · [Tests](#tests)
 
 ## Shopping assistant
 
-A customer can ask **â€œWhich products under â‚¹2,000 are in stock?â€** and open a product directly from the answer. In the example below, the assistant suggests Sports Shoes at â‚¹1,499 and a cotton T-shirt at â‚¹549.
+A customer can ask **“Which products under ₹2,000 are in stock?”** and open a product directly from the answer. In the example below, the assistant suggests Sports Shoes at ₹1,499 and a cotton T-shirt at ₹549.
 
 <p align="center">
   <img src="docs/screenshots/mobile.png" width="35%" alt="Mobile homepage with a compact assistant beside search">
   &nbsp;&nbsp;
-  <img src="docs/screenshots/assistant.png" width="35%" alt="ShopEase AI comparing two products under â‚¹2,000 with links to the product details">
+  <img src="docs/screenshots/assistant.png" width="35%" alt="ShopEase AI comparing two products under ₹2,000 with links to the product details">
 </p>
 
 1. React sends the signed-in customer's question to `POST /api/ai/chat` with a bearer token.
@@ -49,19 +49,19 @@ New accounts receive the `CUSTOMER` role. A trusted database administrator can g
 
 The backend identifies the customer from the JWT, loads the cart and locks inventory records while checking stock. It calculates the total from database prices, saves the product name and unit price on each order item, then clears the cart. Later catalogue edits leave the recorded purchase prices intact.
 
-The normal order sequence is **PLACED â†’ CONFIRMED â†’ SHIPPED â†’ DELIVERED**. Customers can cancel a placed or confirmed order. Cancellation restores stock once.
+The normal order sequence is **PLACED → CONFIRMED → SHIPPED → DELIVERED**. Customers can cancel a placed or confirmed order. Cancellation restores stock once.
 
-For example, the live checkout test used two T-shirts at â‚¹549 each. The order history showed a total of **â‚¹1,098** and reflected the cancellation.
+For example, the live checkout test used two T-shirts at ₹549 each. The order history showed a total of **₹1,098** and reflected the cancellation.
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-    UI["React + Vite on Render"] -->|HTTPS and JSON| API["Spring Boot on Render Â· Docker"]
-    API --> Security["Spring Security Â· JWT and roles"]
+    UI["React + Vite on Render"] -->|HTTPS and JSON| API["Spring Boot on Render · Docker"]
+    API --> Security["Spring Security · JWT and roles"]
     Security --> Services["Controllers and services"]
-    Services --> JPA["Spring Data JPA Â· Hibernate"]
-    JPA --> DB[("TiDB Cloud Â· MySQL compatible")]
+    Services --> JPA["Spring Data JPA · Hibernate"]
+    JPA --> DB[("TiDB Cloud · MySQL compatible")]
     Services -->|Question and catalogue snapshot| AI["Google Gemini API"]
     Services -->|Recovery code over HTTPS| Mail["Brevo transactional email"]
 ```
@@ -93,7 +93,7 @@ Use the [environment template](.env.example) for configuration names. Keep datab
 
 The hero image offers 420, 768, 1152 and 1536 pixel widths. The browser selects a source for the screen and prioritizes the image. Five placeholder tiles reserve space for the current categories while the API responds.
 
-[PageSpeed Insights report](https://pagespeed.web.dev/analysis/https-shopease-ssr8-onrender-com/1g2ij03wmi4xxtmlyxuhna?form_factor=mobile) Â· Homepage tested on 1 January 2027 after deployment of `820c62d`.
+[PageSpeed Insights report](https://pagespeed.web.dev/analysis/https-shopease-ssr8-onrender-com/1g2ij03wmi4xxtmlyxuhna?form_factor=mobile) · Homepage tested on 1 January 2027 after deployment of `820c62d`.
 
 | Lighthouse metric | Mobile | Desktop |
 | --- | ---: | ---: |
@@ -216,4 +216,4 @@ The latest recorded local run passed **37 backend tests** with no skips. The fro
 
 ## Author
 
-[Utkrsh Kushwaha](https://github.com/Utkrshkushwaha) Â· B.Tech, Computer Science and Engineering
+[Utkrsh Kushwaha](https://github.com/Utkrshkushwaha) · B.Tech, Computer Science and Engineering
