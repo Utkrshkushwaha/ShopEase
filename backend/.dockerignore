@@ -1,0 +1,31 @@
+# Build output
+target/
+**/target/
+
+# Local configuration
+**/application.properties
+**/application-local.properties
+**/application-dev.properties
+
+# Environment and credentials
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.p12
+**/*.jks
+
+# Database backups
+**/*.sql
+**/*.dump
+
+# Development files
+.git/
+.idea/
+.vscode/
+*.iml
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db

@@ -22,3 +22,15 @@
 *.log
 *.bak
 *.zip
+
+# ShopEase production security
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.dump
+/deployment-data/
+/backups/

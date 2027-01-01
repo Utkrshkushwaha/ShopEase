@@ -38,6 +38,10 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtGra
 @Configuration
 @EnableMethodSecurity
 public class SecurityConfig {
+
+    @Value("${FRONTEND_URL:http://localhost:5173}")
+    private String frontendUrl;
+
     @Bean
 public SecurityFilterChain securityFilterChain(
         HttpSecurity http,
@@ -274,7 +278,7 @@ public CorsConfigurationSource corsConfigurationSource() {
             new CorsConfiguration();
 
     configuration.setAllowedOrigins(List.of(
-            "http://localhost:5173"
+            frontendUrl
     ));
 
     configuration.setAllowedMethods(List.of(
