@@ -24,7 +24,14 @@ export default function HeroBanner({ footwear, browse }) {
           <ArrowRight size={19} />
         </button>
       </div>
-      <img src={shoe} alt="Illustration of a cream and orange running shoe" />
+      <img
+        width={1536}
+        height={1024}
+        fetchPriority="high"
+        loading="eager"
+        sizes="(max-width: 760px) min(90vw, 400px), min(52vw, 864px)"
+        srcSet={`/runner-420.webp 420w, /runner-768.webp 768w, /runner-1152.webp 1152w, ${shoe} 1536w`}
+        src={shoe} alt="Illustration of a cream and orange running shoe" />
     </section>
   );
 }

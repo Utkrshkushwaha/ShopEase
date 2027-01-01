@@ -113,6 +113,7 @@ export default function App() {
             </p>
           ) : (
             <CategorySection
+              loading={categories.loading}
               categories={categories.items}
               active={query.category}
               browse={browse}
