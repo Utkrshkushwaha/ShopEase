@@ -40,7 +40,7 @@ export default function useShopping(refreshProducts) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [toast, setToast] = useState(null);
-  const notify = useCallback((text) => setToast({ text }), []);
+  const notify = useCallback((text, action = null) => setToast({ text, action }), []);
   const dismissToast = useCallback(() => setToast(null), []);
   useEffect(() => {
     if (!toast) return;
@@ -195,6 +195,12 @@ export default function useShopping(refreshProducts) {
     } else {
       go(path);
     }
+  }
+
+  function viewCartFromToast() {
+    if (!signedIn || lock.current) return;
+    dismissToast();
+    open("cart");
   }
 
   // Read-only data follows the route; opening a URL never performs a mutation.
@@ -355,9 +361,13 @@ export default function useShopping(refreshProducts) {
         if (action === "remove") await accountRequest("/cart/remove/" + data, key, undefined, "DELETE");
         changed = true;
         setCart(validCart(await accountRequest("/cart", key)));
-        if (action === "add") notify("Product added to cart");
-        if (action === "remove") notify("Product removed");
-        if (panel !== "cart") go("/cart");
+        if (action === "add") {
+          // Keep the current product open; cart navigation is the customer's choice.
+          notify("Product added to cart", panel === "cart" ? null : "cart");
+        } else {
+          if (action === "remove") notify("Product removed");
+          if (panel !== "cart") go("/cart");
+        }
       }
     } catch (err) {
       if (err.status === 401) {
@@ -390,7 +400,13 @@ export default function useShopping(refreshProducts) {
         setMessage("Order status unknown. Check your order history before placing another order.");
         return;
       }
-      if (changed || (!err.status && ["add", "update", "remove"].includes(action))) {
+      if (action === "add" && (changed || !err.status || err.status >= 500)) {
+        // Preserve the last verified cart count until the customer opens their cart.
+        // Do not redirect or suggest repeating a potentially completed mutation.
+        setMessage("Could not confirm your updated cart. Check the cart before trying again.");
+        return;
+      }
+      if (changed || (!err.status && ["update", "remove"].includes(action))) {
         setCart(null);
         if (panel !== "cart") go("/cart");
         else retry((v) => v + 1);
@@ -404,7 +420,7 @@ export default function useShopping(refreshProducts) {
   }
 
   return {
-    route, profile, panel, cart, busy, message, toast, notify, dismissToast, act, open, close, order, email, history, detail,
+    route, profile, panel, cart, busy, message, toast, notify, dismissToast, viewCartFromToast, act, open, close, order, email, history, detail,
     loading, readError, retryRead: () => retry((v) => v + 1),
     restoring, signedIn, token: signedIn ? token : "",
     expire,

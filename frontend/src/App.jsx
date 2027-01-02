@@ -348,7 +348,7 @@ export default function App() {
           </button>
         </div>
       )}
-      {!activePanel && <ActionToast toast={shopping.toast} dismissToast={shopping.dismissToast} aboveWishlist={Boolean(notice)} />}
+      {!activePanel && <ActionToast toast={shopping.toast} dismissToast={shopping.dismissToast} viewCartFromToast={shopping.viewCartFromToast} aboveWishlist={Boolean(notice)} />}
       <ShoppingAssistant
         key={shopping.signedIn ? "member" : "guest"}
         shopping={shopping}

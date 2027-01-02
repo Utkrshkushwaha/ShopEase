@@ -39,7 +39,7 @@ const describe = (err) =>
     409: "The record conflicts with existing data. Refresh before trying again.",
   })[err.status] || "Couldn’t verify the result. Refresh before retrying.";
 
-export default function AdminDashboard({ api, close, onProfile, onSignOut, adminRoute, toast, dismissToast }) {
+export default function AdminDashboard({ api, close, onProfile, onSignOut, adminRoute, toast, dismissToast, viewCartFromToast }) {
   const dialog = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
@@ -626,7 +626,7 @@ export default function AdminDashboard({ api, close, onProfile, onSignOut, admin
         )}
         {busy && <p role="status">Please wait…</p>}
       </div>
-      <ActionToast {...{toast, dismissToast}} />
+      <ActionToast {...{toast, dismissToast, viewCartFromToast}} />
     </dialog>
   );
 }

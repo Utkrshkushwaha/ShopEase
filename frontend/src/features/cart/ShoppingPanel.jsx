@@ -19,7 +19,7 @@ export default function ShoppingPanel({
   panel,
   cart,
   message,
-  toast, notify, dismissToast,
+  toast, notify, dismissToast, viewCartFromToast,
   busy,
   act,
   close,
@@ -47,7 +47,7 @@ export default function ShoppingPanel({
   const address = draftAddress ?? profile?.address ?? "";
   const drawer = ["cart", "checkout", "success"].includes(panel);
   if (panel === "admin" && admin)
-    return <AdminDashboard adminRoute={route} onProfile={() => open("account")} onSignOut={() => act("logout")} api={admin} close={close} toast={toast} dismissToast={dismissToast} />;
+    return <AdminDashboard adminRoute={route} onProfile={() => open("account")} onSignOut={() => act("logout")} api={admin} close={close} toast={toast} dismissToast={dismissToast} viewCartFromToast={viewCartFromToast} />;
   return (
     <dialog
       ref={dialog}
@@ -147,7 +147,7 @@ export default function ShoppingPanel({
           {message}
         </p>
       )}
-      <ActionToast {...{toast, dismissToast}} />
+      <ActionToast {...{toast, dismissToast, viewCartFromToast: panel === "cart" ? undefined : viewCartFromToast}} />
     </dialog>
   );
 }

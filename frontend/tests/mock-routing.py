@@ -20,13 +20,15 @@ qty = 0
 role = "USER"
 expired = False
 place_count = 0
+reject_add = False
+fail_cart_read = False
 def token():
     payload = base64.urlsafe_b64encode(json.dumps({"role":role,"exp":int(time.time())+3600}).encode()).decode().rstrip("=")
     return "e30."+payload+".test"
 def cart():
     return {"items": [{"productId":1,"productName":products[0]["name"],"quantity":qty,"price":549,"subtotal":qty*549}] if qty else [],"totalAmount":qty*549}
 def handler(route):
-    global qty, place_count
+    global qty, place_count, fail_cart_read
     req = route.request
     path = req.url.split("/api",1)[1]
     method = req.method
@@ -52,8 +54,13 @@ def handler(route):
         return reply(profile)
     if path == "/users/change-password": return reply({})
     if path.startswith("/wishlist"): return reply([])
-    if path == "/cart": return reply(cart())
+    if path == "/cart":
+        if fail_cart_read:
+            fail_cart_read = False
+            return reply({},503)
+        return reply(cart())
     if path == "/cart/add":
+        if reject_add: return reply({},409)
         qty += data.get("quantity",1); return reply({})
     if path == "/cart/update":
         qty = data["quantity"]; return reply({})
@@ -169,17 +176,58 @@ try:
         passed("Personalized login and mobile auto-dismiss")
         close(); path("/category/1?sort=asc"); passed("Guest cart login and return")
         page.locator(".item .view").first.click(); path("/product/1")
-        dialog().get_by_role("button",name="Add to cart").click(); path("/cart")
-        toast("Product added to cart")
-        dismiss_toast()
+        reject_add = True
+        dialog().get_by_role("button",name="Add to cart").click()
+        expect(dialog().get_by_text("Stock or availability changed. Please review your cart.")).to_be_visible()
+        path("/product/1"); no_toast()
+        reject_add = False
+        fail_cart_read = True
+        dialog().get_by_role("button",name="Add to cart").click()
+        expect(dialog().get_by_text("Could not confirm your updated cart. Check the cart before trying again.")).to_be_visible()
+        path("/product/1"); no_toast()
+        close(); path("/category/1?sort=asc")
+        page.locator("header").get_by_role("button",name="Cart, 0").click(); path("/cart")
+        expect(dialog().locator("output")).to_have_text("1")
         dialog().get_by_role("button",name="Remove",exact=True).click()
         toast("Product removed")
         expect(dialog().get_by_text("Your cart is empty.")).to_be_visible()
-        close(); path("/product/1")
+        close(); path("/category/1?sort=asc")
+        passed("Rejected and unconfirmed add stay on product; later cart verifies actual contents")
+
+        page.locator(".item .view").first.click(); path("/product/1")
+        page.set_viewport_size({"width":271,"height":890})
+        dialog().get_by_role("button",name="Add to cart").click()
+        toast("Product added to cart"); path("/product/1")
+        expect(page.locator("header button[aria-label='Cart, 1']")).to_have_count(1)
+        expect(dialog().get_by_role("button",name="View cart",exact=True)).to_be_visible()
+        page.wait_for_function("document.querySelector('.shop-action-toast').getBoundingClientRect().right <= innerWidth && document.querySelector('.shop-action-toast').getBoundingClientRect().left >= 0")
+        box = page.locator(".shop-action-toast").bounding_box()
+        assert box and box["x"] >= 0 and box["x"] + box["width"] <= 272, box
+        no_toast(); path("/product/1")
+        page.set_viewport_size({"width":1280,"height":720})
+        close(); path("/category/1?sort=asc")
+        page.locator("header").get_by_role("button",name="Cart, 1").click(); path("/cart")
+        expect(dialog().locator("output")).to_have_text("1")
+        dialog().get_by_role("button",name="Remove",exact=True).click()
         toast("Product removed")
-        dialog().get_by_role("button",name="Add to cart").click(); path("/cart")
-        toast("Product added to cart")
-        dismiss_toast()
+        expect(dialog().get_by_text("Your cart is empty.")).to_be_visible()
+        close(); path("/category/1?sort=asc")
+        passed("Add stays on product, mobile toast expires, cart badge updates, later manual cart")
+
+        page.locator(".item .view").first.click(); path("/product/1")
+        dialog().get_by_role("button",name="Add to cart").click()
+        toast("Product added to cart"); path("/product/1")
+        dismiss_toast(); path("/product/1")
+        expect(page.locator("header button[aria-label='Cart, 1']")).to_have_count(1)
+        dialog().get_by_role("button",name="Add to cart").click()
+        toast("Product added to cart"); path("/product/1")
+        expect(page.locator("header button[aria-label='Cart, 2']")).to_have_count(1)
+        dialog().get_by_role("button",name="View cart",exact=True).click(); path("/cart")
+        no_toast()
+        expect(dialog().locator("output")).to_have_text("2")
+        dialog().get_by_role("button",name="Decrease Sample T-shirt").click()
+        expect(dialog().locator("output")).to_have_text("1")
+        passed("Repeated adds stay on product; View cart explicitly opens cart")
         expect(dialog().get_by_role("button",name="Increase Sample T-shirt")).to_be_enabled()
         dialog().get_by_role("button",name="Increase Sample T-shirt").click()
         expect(dialog().locator("output")).to_have_text("2"); path("/cart")
