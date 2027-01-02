@@ -1,9 +1,9 @@
+import { useState } from "react";
 import { ShoppingBag, Search, Heart, User, ShoppingCart } from "lucide-react";
 
 export default function Navbar({
   firstName,
-  input,
-  setInput,
+  initialInput,
   browse,
   open,
   act,
@@ -12,12 +12,13 @@ export default function Navbar({
   saved,
   count,
 }) {
+  const [input, setInput] = useState(initialInput || "");
   return (
     <header>
       <div className="wrap bar">
         <button
           className="brand"
-          onClick={() => browse()}
+          onClick={() => { setInput(""); browse(); }}
           aria-label="ShopEase home"
         >
           <ShoppingBag size={29} />
@@ -52,6 +53,7 @@ export default function Navbar({
             {saved > 0 && <small>{saved}</small>}
           </button>
           <button
+            disabled={busy}
             aria-label={signedIn ? "Account" : "Login"}
             onClick={() => open(signedIn ? "account" : "login")}
           >

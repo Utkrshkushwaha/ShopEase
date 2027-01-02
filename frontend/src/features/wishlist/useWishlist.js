@@ -58,16 +58,16 @@ function useGuestWishlist() {
 }
 
 
-import {useRef} from "react";
+import {useCallback, useRef} from "react";
 import {accountRequest} from "../../services/accountRequest";
 
-export default function useWishlist(token) {
+export default function useWishlist(token, expire) {
 
   const guest=useGuestWishlist();
   const [state,set]=useState({});
   const active=useRef(null);
 
-  function sync(key,item,remove=false) {
+  const sync = useCallback(function sync(key,item,remove=false) {
 
     const request={key};
     active.current=request;
@@ -95,9 +95,12 @@ export default function useWishlist(token) {
 
       if(active.current!==request)return;
 
-      const name=e.status===401
-        ?"Sign out and sign in again."
-        :"Could not sync. Retry to reload.";
+      if (e.status === 401) {
+        expire();
+        return;
+      }
+
+      const name="Could not sync. Retry to reload.";
 
       set(old=>({
         key,
@@ -107,14 +110,14 @@ export default function useWishlist(token) {
       }));
 
     }).finally(()=>{ request.done=true; });
-  }
+  }, [expire]);
 
   useEffect(()=>{
     if(token)sync(token);
     
 
     return ()=>{active.current=null};
-  },[token]);
+  },[token,sync]);
 
   if(state.key && state.key!==token) set({});
   if(!token)return guest;

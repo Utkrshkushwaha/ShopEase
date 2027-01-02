@@ -27,6 +27,7 @@ export default function ShoppingPanel({
   admin,
   history,
   detail,
+  route, loading, readError, retryRead,
 }) {
   const dialog = useRef(null);
   const adminView = panel === "admin" && Boolean(admin);
@@ -44,7 +45,7 @@ export default function ShoppingPanel({
   const address = draftAddress ?? profile?.address ?? "";
   const drawer = ["cart", "checkout", "success"].includes(panel);
   if (panel === "admin" && admin)
-    return <AdminDashboard onProfile={() => open("account")} onSignOut={() => act("logout")} api={admin} close={close} />;
+    return <AdminDashboard adminRoute={route} onProfile={() => open("account")} onSignOut={() => act("logout")} api={admin} close={close} />;
   return (
     <dialog
       ref={dialog}
@@ -73,12 +74,25 @@ export default function ShoppingPanel({
                 register: "Create your account",
                 checkout: "Review your order",
                 success: "Order placed",
+                admin: "Admin dashboard",
               }[panel]}
         </h2>
         <button aria-label="Close" disabled={busy} onClick={close}>
           <X />
         </button>
       </div>
+      {panel === "admin" && !admin && (
+        <div role="alert"><p>Access is restricted to administrators.</p>
+          <button className="pill" onClick={close}>Back to store</button>
+        </div>
+      )}
+      {loading && !order && <p role="status">Loading…</p>}
+      {readError && !order && (
+        <div role="alert">
+          <p>{readError}</p>
+          <button className="switch" onClick={retryRead}>Retry</button>
+        </div>
+      )}
       {p && <ProductDetail {...{ p, busy, act, signedIn }} />}
       {panel === "recovery" && (
         <PasswordRecovery email={email} open={open} />
@@ -91,22 +105,29 @@ export default function ShoppingPanel({
         />
       )}
       {panel === "changePassword" && <ChangePassword {...{email, busy, act, open}} />}
-      {panel === "account" && (
+      {panel === "account" && !loading && !readError && (
         <CustomerProfile {...{profile, email, act, open, busy, showWishlist, admin}} />
       )}
-      {panel === "cart" && (
+      {panel === "cart" && !loading && !readError && (
         <CartView products={products} {...{ cart, act, open, busy, close }} />
       )}
-      {["success", "checkout"].includes(panel) && (
+      {panel === "checkout" && !loading && !readError && !cart?.items?.length && (
+        <div><p>Your cart is empty. Add products before checkout.</p>
+          <button className="pill" onClick={() => open("cart")}>View cart</button>
+        </div>
+      )}
+      {((panel === "success" && order) ||
+        (panel === "checkout" && !loading && !readError && cart?.items?.length > 0)) && (
         <Checkout
           {...{ products, address, setAddress }}
           {...{ cart, order, act, open, busy, close }}
         />
       )}
-      {["history", "details", "confirmCancel"].includes(panel) && (
+      {!loading && !readError &&
+        (panel === "history" || (["details", "confirmCancel"].includes(panel) && detail)) && (
         <Orders {...{ history, detail, panel, busy, act, open }} />
       )}
-      {panel === "success" && (
+      {panel === "success" && order && (
         <button
           className="switch"
           disabled={busy}

@@ -84,7 +84,7 @@ function Answer({ text, products, view }) {
 }
 
 export default function ShoppingAssistant({ shopping, products, hidden }) {
-  const { token, open, act } = shopping;
+  const { token, open, expire } = shopping;
   const [history, setHistory] = useState([]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
@@ -108,8 +108,8 @@ export default function ShoppingAssistant({ shopping, products, hidden }) {
   }
   function signIn() {
     close();
-    if (expired) act("logout");
-    open("login");
+    if (expired) expire();
+    else open("login");
   }
   function view(product) {
     close();

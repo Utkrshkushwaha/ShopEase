@@ -2,6 +2,7 @@ import ImageField from "./ImageField";
 import StoreArt from "../../components/common/StoreArt";
 import { catalogArt } from "../../components/common/catalogArt";
 import { useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
   ChevronRight,
@@ -37,14 +38,16 @@ const describe = (err) =>
     409: "The record conflicts with existing data. Refresh before trying again.",
   })[err.status] || "Couldn’t verify the result. Refresh before retrying.";
 
-export default function AdminDashboard({ api, close, onProfile, onSignOut }) {
+export default function AdminDashboard({ api, close, onProfile, onSignOut, adminRoute }) {
   const dialog = useRef(null);
-  const [tab, setTab] = useState("Orders");
+  const location = useLocation();
+  const navigate = useNavigate();
+  const tab = tabs.find((name) => name.toLowerCase() === adminRoute.tab) || "Orders";
   const [page, setPage] = useState(0);
   const [version, setVersion] = useState(0);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState(location.state?.adminNotice || "");
   const [preview, setPreview] = useState(null);
   const [photo, setPhoto] = useState("");
   const [warning, setWarning] = useState("");
@@ -59,6 +62,12 @@ export default function AdminDashboard({ api, close, onProfile, onSignOut }) {
   const [confirm, setConfirm] = useState(false);
   const lock = useRef(false);
   const access = useRef(api);
+  const editorMode = adminRoute.editor;
+  const editorId = adminRoute.id;
+  function tabPath() { return "/admin/" + tab.toLowerCase(); }
+  function goAdmin(path, notice = "") {
+    navigate(path, { replace: true, state: { ...location.state, adminNotice: notice } });
+  }
   useEffect(() => {
     access.current = api;
   }, [api]);
@@ -81,7 +90,17 @@ export default function AdminDashboard({ api, close, onProfile, onSignOut }) {
         if (![rows, products, categories].every(Array.isArray))
           throw new Error();
         const meta = orders.page || orders;
-        if (live)
+        let selected = null;
+        if (editorMode === "add") selected = {};
+        if (editorMode === "edit") {
+          selected = tab === "Orders"
+            ? await request("/admin/orders/" + editorId)
+            : (tab === "Products" ? products : categories).find((row) => Number(row.id) === editorId);
+          if (!selected || (tab === "Orders" && (!Array.isArray(selected.items) || !selected.order?.orderId))) {
+            throw Object.assign(new Error("Record unavailable"), { status: 404 });
+          }
+        }
+        if (live) {
           setResult({
             orders: rows,
             products,
@@ -89,6 +108,12 @@ export default function AdminDashboard({ api, close, onProfile, onSignOut }) {
             pages: meta.totalPages ?? 1,
             total: meta.totalElements ?? rows.length,
           });
+          if (selected) {
+            setEditor(selected);
+            setPreview(catalogArt(selected.name, selected.category?.name, tab === "Products" ? selected.id : null));
+            setPhoto(selected.imageUrl || "");
+          }
+        }
       } catch (err) {
         if (!live) return;
         if (err.status === 401) return expire();
@@ -99,21 +124,10 @@ export default function AdminDashboard({ api, close, onProfile, onSignOut }) {
     return () => {
       live = false;
     };
-  }, [page, version]);
+  }, [page, version, tab, editorMode, editorId]);
   function edit(data) {
-    setPreview(
-      catalogArt(
-        data?.name,
-        data?.category?.name,
-        tab === "Products" ? data?.id : null,
-      ),
-    );
-    changePhoto(data?.imageUrl || "");
-    setEditor(data);
-    setConfirm(false);
-    setError("");
-    setNotice("");
-    dialog.current.scrollTop = 0;
+    if (!data) return goAdmin(tabPath());
+    goAdmin(tabPath() + (data.id ? "/edit/" + data.id : "/add"));
   }
   function refresh(p = page) {
     setEditor(null);
@@ -144,23 +158,14 @@ export default function AdminDashboard({ api, close, onProfile, onSignOut }) {
     }
   }
   function view(row) {
-    if (tab !== "Orders") {
-      edit(row);
-      return;
-    }
-    run(async () => {
-      const detail = await api.request("/admin/orders/" + row.orderId);
-      if (!Array.isArray(detail?.items) || !detail.order?.orderId)
-        throw new Error();
-      edit(detail);
-    });
+    if (tab === "Orders") goAdmin(tabPath() + "/" + row.orderId);
+    else edit(row);
   }
   function save(path, body, method, message) {
     run(async () => {
       await api.request(path, body, method);
       api.refreshProducts();
-      setNotice(message);
-      refresh();
+      goAdmin(tabPath(), message);
     });
   }
   function submit(e) {
@@ -232,7 +237,7 @@ export default function AdminDashboard({ api, close, onProfile, onSignOut }) {
       <div className="admin-main">
         <div className="line">
           <h2>Store overview</h2>
-          {!editor && (
+          {!editorMode && !editor && (
             <button
               disabled={busy || loading}
               onClick={() => {
@@ -257,10 +262,8 @@ export default function AdminDashboard({ api, close, onProfile, onSignOut }) {
                 disabled={busy}
                 aria-pressed={t === tab}
                 onClick={() => {
-                  setTab(t);
-                  setFilter("");
-                  edit(null);
-                  if (!result) refresh();
+                  if (t === tab) return;
+                  goAdmin("/admin/" + t.toLowerCase());
                 }}
               >
                 <Icon />
@@ -281,6 +284,9 @@ export default function AdminDashboard({ api, close, onProfile, onSignOut }) {
           </p>
         )}
         {loading && <p role="status">Loading store data…</p>}
+        {error && editorMode && !editor && (
+          <button className="switch" onClick={() => goAdmin(tabPath())}>Back to list</button>
+        )}
         {result && !editor && (
           <>
             <div className="line listing">

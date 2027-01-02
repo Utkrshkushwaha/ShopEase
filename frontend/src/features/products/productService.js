@@ -17,3 +17,8 @@ export function getProductsByCategory(categoryId, signal) {
     signal
   );
 }
+
+// Fetch an individual product by ID
+export function getProductById(productId, signal) {
+  return apiGet(`/products/${productId}`, signal);
+}
