@@ -17,7 +17,6 @@ export default function CustomerProfile({profile, email, act, open, busy, showWi
     notify("");
     if (await act("saveProfile", data)) {
       edit(false);
-      notify("Your details are saved.");
     }
   }
 

@@ -1,3 +1,4 @@
+import ActionToast from "../../components/common/ActionToast";
 import ImageField from "./ImageField";
 import StoreArt from "../../components/common/StoreArt";
 import { catalogArt } from "../../components/common/catalogArt";
@@ -38,7 +39,7 @@ const describe = (err) =>
     409: "The record conflicts with existing data. Refresh before trying again.",
   })[err.status] || "Couldn’t verify the result. Refresh before retrying.";
 
-export default function AdminDashboard({ api, close, onProfile, onSignOut, adminRoute }) {
+export default function AdminDashboard({ api, close, onProfile, onSignOut, adminRoute, toast, dismissToast }) {
   const dialog = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
@@ -625,6 +626,7 @@ export default function AdminDashboard({ api, close, onProfile, onSignOut, admin
         )}
         {busy && <p role="status">Please wait…</p>}
       </div>
+      <ActionToast {...{toast, dismissToast}} />
     </dialog>
   );
 }

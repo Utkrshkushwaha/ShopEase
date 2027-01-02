@@ -39,6 +39,14 @@ export default function useShopping(refreshProducts) {
   const [cart, setCart] = useState(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [toast, setToast] = useState(null);
+  const notify = useCallback((text) => setToast({ text }), []);
+  const dismissToast = useCallback(() => setToast(null), []);
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 4500);
+    return () => clearTimeout(timer);
+  }, [toast]);
   const [email, setEmail] = useState("");
   const [receipt, setReceipt] = useState(null);
   const [readResult, setReadResult] = useState(null);
@@ -57,6 +65,7 @@ export default function useShopping(refreshProducts) {
     redirectingToLogin.current = true;
     latest.current.token = "";
     clearSession();
+    dismissToast();
     setToken("");
     setVerifiedToken("");
     setProfile(null);
@@ -234,6 +243,7 @@ export default function useShopping(refreshProducts) {
     if (action === "logout") {
       reset();
       setMessage("");
+      notify("Signed out successfully");
       navigate("/login", { replace: true, state: { background: "/", from: "/" } });
       return;
     }
@@ -254,6 +264,7 @@ export default function useShopping(refreshProducts) {
     }
     if (action === "profile") { retry((v) => v + 1); return; }
     lock.current = true;
+    dismissToast();
     setBusy(true);
     let changed = false;
     let placing = false;
@@ -264,6 +275,7 @@ export default function useShopping(refreshProducts) {
         setEmail(data.email);
         go("/login", { replace: true, state: location.state });
         setMessage("Account created. Sign in to continue.");
+        notify("Welcome to ShopEase!");
       } else if (action === "login") {
         key = await accountRequest("/users/login", "", data);
         if (typeof key !== "string" || key.split(".").length !== 3)
@@ -281,6 +293,8 @@ export default function useShopping(refreshProducts) {
         setCart(fresh);
         setVerifiedToken(key);
         setToken(key);
+        const firstName = user.name.trim().split(/\s+/)[0];
+        notify(firstName ? `Welcome back, ${firstName}!` : "Welcome back!");
         const target = internalUrl(location.state?.intent || location.state?.from);
         if (latest.current.location.key === location.key) {
           if (!parseRoute(target.split("?")[0]).auth &&
@@ -299,8 +313,10 @@ export default function useShopping(refreshProducts) {
         reset();
         navigate("/login", { replace: true, state: { background: "/", from: "/" } });
         setMessage("Password changed. Sign in again with your new password.");
+        notify("Password changed successfully");
       } else if (action === "saveProfile") {
         setProfile(validProfile(await accountRequest("/users/profile", key, data, "PUT")));
+        notify("Profile updated successfully");
         return true;
       } else if (action === "cancel") {
         if (panel !== "confirmCancel" || !["PLACED", "CONFIRMED"].includes(detail?.order?.status)) return;
@@ -323,6 +339,7 @@ export default function useShopping(refreshProducts) {
         placing = true;
         const placed = await accountRequest("/orders/place", key, { shippingAddress: data.trim() });
         if (!placed?.orderId || placed.totalAmount == null) throw new Error("Order could not be verified");
+        notify("Order placed successfully");
         setReceipt(placed);
         setCart({ items: [], totalAmount: 0 });
         go(orderPath(placed.orderId, "/success"), {
@@ -338,6 +355,8 @@ export default function useShopping(refreshProducts) {
         if (action === "remove") await accountRequest("/cart/remove/" + data, key, undefined, "DELETE");
         changed = true;
         setCart(validCart(await accountRequest("/cart", key)));
+        if (action === "add") notify("Product added to cart");
+        if (action === "remove") notify("Product removed");
         if (panel !== "cart") go("/cart");
       }
     } catch (err) {
@@ -385,7 +404,7 @@ export default function useShopping(refreshProducts) {
   }
 
   return {
-    route, profile, panel, cart, busy, message, act, open, close, order, email, history, detail,
+    route, profile, panel, cart, busy, message, toast, notify, dismissToast, act, open, close, order, email, history, detail,
     loading, readError, retryRead: () => retry((v) => v + 1),
     restoring, signedIn, token: signedIn ? token : "",
     expire,

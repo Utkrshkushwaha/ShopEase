@@ -59,7 +59,7 @@ function Resend({ deadline, busy, onSend }) {
   );
 }
 
-export default function PasswordRecovery({ open, email }) {
+export default function PasswordRecovery({ open, email, notify, dismissToast }) {
   const [address, setAddress] = useState(email || "");
   const [stage, setStage] = useState("email");
   const [deadline, setDeadline] = useState(0);
@@ -70,6 +70,7 @@ export default function PasswordRecovery({ open, email }) {
   async function send(reset) {
     if (busy) return;
     setError("");
+    if (reset) dismissToast();
     setBusy(true);
     try {
       const recipient = address.trim();
@@ -81,6 +82,7 @@ export default function PasswordRecovery({ open, email }) {
         });
         setCode("");
         setStage("done");
+        notify("Password changed successfully");
       } else {
         await accountRequest("/users/forgot-password", null, {
           email: recipient,

@@ -1,0 +1,67 @@
+.se .shop-action-toast {
+  position: fixed;
+  z-index: 20;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 10px 12px 10px 16px;
+  border: 1px solid #c5e5d5;
+  border-radius: 14px;
+  background: #f1fcf6;
+  color: #135a3a;
+  box-shadow: 0 6px 24px #122a3b29;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.45;
+  animation: shop-toast-in 180ms ease-out;
+}
+.se .shop-action-toast > svg {
+  flex: none;
+}
+.se .shop-action-toast > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.se .shop-action-toast > button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #135a3a;
+  cursor: pointer;
+}
+.se .shop-action-toast > button:hover,
+.se .shop-action-toast > button:focus-visible {
+  background: #d9f2e5;
+}
+.se .shop-action-toast.above-wishlist {
+  bottom: calc(94px + env(safe-area-inset-bottom, 0px));
+}
+.se .shop-action-toast.is-empty {
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  animation: none;
+  pointer-events: none;
+}
+@keyframes shop-toast-in {
+  from { opacity: 0; translate: 0 8px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .se .shop-action-toast { animation: none; }
+}

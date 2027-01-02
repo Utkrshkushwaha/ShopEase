@@ -1,3 +1,4 @@
+import ActionToast from "./components/common/ActionToast";
 import ShoppingAssistant from "./features/ai/ShoppingAssistant";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -347,11 +348,12 @@ export default function App() {
           </button>
         </div>
       )}
+      {!activePanel && <ActionToast toast={shopping.toast} dismissToast={shopping.dismissToast} aboveWishlist={Boolean(notice)} />}
       <ShoppingAssistant
         key={shopping.signedIn ? "member" : "guest"}
         shopping={shopping}
         products={products.items}
-        hidden={Boolean(activePanel || notice || restoring || route.protected)}
+        hidden={Boolean(activePanel || notice || shopping.toast || restoring || route.protected)}
       />
       {activePanel && (
         <ShoppingPanel
